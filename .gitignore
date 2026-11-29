@@ -13,6 +13,7 @@ venv/
 equity-screener/data/
 strategy-lab/*/data/*prices.csv
 equity-screener/output/
+valuation/intuit/data/
 **/logs/
 
 # OS / IDE
