@@ -97,7 +97,7 @@ st.markdown(
 
 st.subheader("Alpha or factor exposure?")
 st.markdown("Fama-French five-factor + momentum regressions of the backtested portfolios. The screener's edge over its "
-            "universe is mostly a **profitability tilt** (RMW loading 0.69); the leftover ~2.4%/yr alpha has t ≈ 0.7. "
+            "universe is mostly a **profitability tilt** (RMW loading 0.69); the leftover ~1.6%/yr alpha has t ≈ 0.5. "
             "My momentum backtest is 89% explained by the published momentum factor, which is a useful check that the code is right.")
 st.image(str(ROOT / "research/factor-models/figures/alphas.png"))
 

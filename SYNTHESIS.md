@@ -28,7 +28,7 @@ From the end of October every test has a pre-registration written before running
 | [Cross-sectional momentum](research/momentum) | US stocks 2013–26; ETFs 1999–26 | Stocks +6%/yr winners − losers, t 1.7; ETFs ≈ 0 | No |
 | [Short-term reversal, RSI(2)](research/mean-reversion) | 6 ETFs, 1993–26 | +0.80% → +0.12% per trade; nothing since 2018 | Not any more |
 
-None of the eleven in the first round passed. A later [factor regression](research/factor-models) adds context. The screener's top 10 loads mainly on profitability, small size and value, leaving ~3% a year of alpha with t ≈ 1. The momentum backtest is almost entirely the published momentum factor (R² 0.89). The closest ones (the screener, the TAA and stock momentum) have t-stats between 1 and 2, and each depends on one or two specific periods.
+None of the eleven in the first round passed. A later [factor regression](research/factor-models) adds context. The screener's top 10 loads mainly on profitability, small size and value, leaving ~1.6% a year of alpha with t ≈ 0.5 (after the December data fixes; it was ~3% with t ≈ 1 in October). The momentum backtest is almost entirely the published momentum factor (R² 0.89). The closest ones (the screener, the TAA and stock momentum) have t-stats between 1 and 2, and each depends on one or two specific periods.
 
 ## Round 2: pre-registered tests (30–31 October)
 

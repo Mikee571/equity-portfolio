@@ -42,7 +42,7 @@ The gap with my results is almost entirely in Dec 2021 to 2025: I get −3.8% a 
 2. Survivorship. Unprofitable companies that went bust or were sold cheaply aren't in my universe. That flatters my bottom quintile and the average, and narrows the spread. The strength of OSAP's losing leg (−5.6%, t −3.4) points to this.
 3. Data. My numbers come from XBRL with filing dates, and OSAP uses Compustat with a standard lag.
 
-This fits the [Fama-French regressions](../factor-models): the screener's edge came from its profitability loading (RMW 0.68). The profitability factor exists in good data. What I don't know is whether an equal-weighted, long-only, large-cap portfolio like mine captures it.
+This fits the [Fama-French regressions](../factor-models): the screener's edge came from its profitability loading (RMW 0.69). The profitability factor exists in good data. What I don't know is whether an equal-weighted, long-only, large-cap portfolio like mine captures it.
 
 ## What changes
 
