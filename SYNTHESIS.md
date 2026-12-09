@@ -19,7 +19,7 @@ From the end of October every test has a pre-registration written before running
 | [ML direction predictor](strategy-lab/archive/ml_predictor_lessons.md) | 4 assets, 2018–24 | AUC 0.43–0.52; worse than buy and hold on all 4 | No (archived) |
 | [Cointegrated pairs](strategy-lab/stat_arb) | 37 pairs, walk-forward 2012–26 | −1.9%/yr; Kalman and OU don't fix it | No (archived) |
 | [EMA cross, MACD](strategy-lab/archive) | 6 assets, 2006–26 | Not better than random timing on any | No |
-| [Five-factor screener (top 10)](equity-screener) | US point-in-time, 2012–26 | +2.6%/yr over its universe, t 0.78 (+3.2% before a market-cap bug fix in Dec 2026) | Not proven |
+| [Five-factor screener (top 10)](equity-screener) | US point-in-time, 2012–26 | +2.7%/yr over its universe, t 0.78 (+3.2% before two share-count bug fixes in Dec 2026) | Not proven |
 | Quality factor | US, 2012–26 | +0.3–0.6%/yr, t 0.2–0.3 (but +4%, t 2.0, in CRSP data; see [OSAP check](research/osap-check)) | No |
 | [Commodity trend following](strategy-lab/trend_following) | ETFs, 2006–26 | Sharpe +0.18–0.23 with CI touching zero; drawdown −73% → −35% | Almost |
 | [Sector TAA by Fed regime](strategy-lab/taa_sectorial) | 2000–26 | +2.3%/yr, t 1.98, mostly 2000 and 2020 | No |
@@ -112,6 +112,8 @@ With this many tests you have to count. If nothing worked, with 40-odd tests and
 ## Pass, ruled out or inconclusive
 
 On 9 December 2026 I fixed a bug in the screener panel's market caps: some filings tag the share count at the wrong scale (see [osap-check](research/osap-check)). I re-ran the development period of every test that uses that panel with the same pre-registered analysis. That's a data fix, not a second attempt. Only one verdict changed. The screener went from +3.2% to +2.6% a year over its universe, and most of the rest moved in the second decimal. The microcaps test computed market caps on its own, only from diluted shares, and had the same problem. Corrected, its PEAD D10 passed development (t 2.37 against 2.24). I knew it had been close before, so I opened the hold-out with that in mind. It failed (t 1.15 against 1.65), so the verdict is still no.
+
+The same day I found a second bug: the diluted share count is a period average, but it went through the year-to-date arithmetic meant for income and cash flow, which produced negative counts and dated about 1,300 snapshots months late. I fixed it and re-ran the same development periods again. Nothing changed verdict (screener +2.7%, t 0.78). Both bugs were obvious in the data while every unit test passed, so the backtests now run data checks before computing anything ([checks.py](equity-screener/src/backtest/checks.py); in microcaps, no large company may show up as a microcap). On the panel from before the first fix they find 631 errors in 72 companies.
 
 In mid-November I went back over the tables with a different question. A "No" can mean that the effect isn't there, or that the test couldn't have seen it. To separate them, for each test with a comparable measure I took the 95% interval of its main number and compared it with the smallest effect I would care about: 1 point a year for a long-only portfolio against its benchmark, 2 for a long-short, 0.10 of Sharpe difference, the round-trip cost for a per-trade measure, and so on.
 

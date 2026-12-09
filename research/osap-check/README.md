@@ -62,7 +62,7 @@ Same universe, same signal and same months as `equity-screener/src/backtest/qual
 | Mine, VW, annual in June (from Jul 2013) | −4.1% (t −1.2) | −2.8% (t −1.0) | −13.8 / +3.8 / −5.2 | 0.39 |
 | OSAP with size filter (VW, annual) | +4.0% (t 2.0) | −5.6% (t −3.4) | +1.5 / +6.7 / +3.9 | |
 
-(Note from 9 December: the VW rows in this table are wrong because of a market-cap bug. See the revision below. With the fixed panel, monthly VW gives +1.3% (t 0.8) and annual +0.1%.)
+(Note from 9 December: the VW rows in this table are wrong because of a market-cap bug. See the revision below. With the fixed panel, monthly VW gives +1.6% (t 0.9) and annual +0.1%.)
 
 Weighting doesn't explain it. Value-weighted it comes out worse, not better, and none of my four versions looks like OSAP: the monthly correlation stays at 0.33–0.46, when for momentum it was 0.84. My VW version is also very concentrated. The five largest weights add up to half the quintile until 2021 and three quarters since 2024 (today NVDA, AAPL, MU, WMT, LRCX...). What happens to two or three names decides the result: in June 2023 NVDA dropped to quintile 3 and missed its whole 2023–24 rise.
 
@@ -99,7 +99,7 @@ With the fixed panel:
 | Version (Feb 2012 – Dec 2025, top quintile − mean) | EW | VW |
 |---|---|---|
 | My GP, panel with the bug | +0.8% (t 0.6) | −2.9% (t −0.9) |
-| My GP, fixed panel | +0.9% (t 0.6) | +1.3% (t 0.8) |
+| My GP, fixed panel | +0.9% (t 0.6) | +1.6% (t 0.9) |
 | OSAP's GP on my companies, fixed panel | +1.7% (t 1.2) | +1.2% (t 0.7) |
 | My GP, annual in June, fixed panel (from Jul 2013) | +0.1% (t 0.1) | +0.1% (t 0.1) |
 | OSAP published (CRSP, size filter, VW, annual) | | +4.0% (t 2.0) |
@@ -109,7 +109,7 @@ The monthly correlation of my VW version with OSAP rises from 0.46 to 0.67.
 So the gap had three parts. The bug ate about 4 points of the VW version. The data source accounts for less than 1 point. About 3 points remain, from the universe and the construction: the delisted companies I don't have, the financials I exclude, annual formation in June, and the NYSE size filter against my $1bn. Returns for matched companies are the same (Mom12m matches), so it isn't that. Without CRSP I can't separate those four.
 
 What changes elsewhere:
-- The screener backtest (top 10 vs universe) goes from +3.2% a year (t 0.99) to +2.6% (t 0.78). Only 20 of 1,770 picks change, mostly ConocoPhillips for 15 months in 2019–20, which did badly in the oil crash. The new figure is the right one, and it's still inconclusive. The [factor regressions](../factor-models) and the portfolio-construction study were re-run with it.
+- The screener backtest (top 10 vs universe) goes from +3.2% a year (t 0.99) to +2.6% (t 0.78), and to +2.7% (t 0.78) after a second fix the same day to the diluted share count (a period average that was going through the year-to-date arithmetic for flows). Only 20 of 1,770 picks change, mostly ConocoPhillips for 15 months in 2019–20, which did badly in the oil crash. The new figure is the right one, and it's still inconclusive. The [factor regressions](../factor-models) and the portfolio-construction study were re-run with it.
 - I haven't re-run the other equal-weighted tests that use the $1bn filter. The universe changes in 0.24% of rows, so I don't expect them to move, but I didn't expect the screener to move either, and it moved 0.6 points.
 
 ## Files

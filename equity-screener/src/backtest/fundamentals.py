@@ -39,6 +39,12 @@ FLOWS = {
             'NetCashProvidedByUsedInOperatingActivitiesContinuingOperations'],
     'capex': ['PaymentsToAcquirePropertyPlantAndEquipment', 'PaymentsToAcquireProductiveAssets',
               'PaymentsForCapitalImprovements', 'PaymentsToAcquireOtherPropertyPlantAndEquipment'],
+}
+# Weighted-average share counts are averages over a period, not flows: the
+# TTM arithmetic above would add and subtract them (and, with one figure at
+# the wrong scale, can even turn them negative). Each period end takes the
+# first figure filed for it (shortest period if several), usually the quarter.
+AVERAGES = {
     'diluted_shares': ['WeightedAverageNumberOfDilutedSharesOutstanding'],
 }
 INSTANTS = {
@@ -142,6 +148,19 @@ def ttm_series(rows: pd.DataFrame) -> pd.DataFrame:
         out_known.append(max(known[i], known[j], known[k]))
     return pd.DataFrame({'val': out_val, 'known': pd.to_datetime(out_known)},
                         index=pd.to_datetime(out_end))
+
+
+def average_series(rows: pd.DataFrame) -> pd.DataFrame:
+    """Period-average value (e.g. weighted-average shares) at every period end:
+    the first figure filed for it, and among those the shortest period
+    (usually the quarter). Columns val, known."""
+    rows = rows.dropna(subset=['start'])
+    rows = rows[rows['end'] > rows['start']]
+    if rows.empty:
+        return pd.DataFrame(columns=['val', 'known'])
+    rows = rows.assign(dur=rows['end'] - rows['start']).sort_values(['end', 'filed', 'dur'], kind='stable')
+    out = rows.drop_duplicates('end').set_index('end')[['val', 'filed']]
+    return out.rename(columns={'filed': 'known'}).sort_index()
 
 
 def instant_series(rows: pd.DataFrame) -> pd.DataFrame:
@@ -252,6 +271,8 @@ def company_snapshots(facts: pd.DataFrame, split_events: pd.Series = None) -> pd
              for key, cs in FLOWS.items()}
     instants = {key: by_priority({c: instant_series(groups[c]) for c in cs if c in groups}, cs)
                 for key, cs in INSTANTS.items()}
+    flows.update({key: by_priority({c: average_series(groups[c]) for c in cs if c in groups}, cs)
+                  for key, cs in AVERAGES.items()})
     debt = debt_by_date(groups)
 
     ends = flows['ni'].index
@@ -286,7 +307,14 @@ def company_snapshots(facts: pd.DataFrame, split_events: pd.Series = None) -> pd
     if not snap['capex_reported'].iloc[0]:
         snap['capex'] = 0.0
     known = pd.DataFrame({k: p['known'].to_numpy() for k, p in parts.items()}, index=ends)
-    snap['known'] = known.max(axis=1).to_numpy()
+    # Share counts never delay a snapshot: a diluted count first filed after
+    # the rest of the snapshot (e.g. only as a comparative a year later) is
+    # dropped, as the cover-page count is below.
+    share_cols = ['diluted_shares', 'diluted_shares_prev']
+    snap['known'] = known.drop(columns=share_cols).max(axis=1).to_numpy()
+    for c in share_cols:
+        late = (known[c] > snap['known']).to_numpy()
+        snap.loc[late, c] = np.nan
 
     # Quality-factor inputs, dated separately (see QUALITY_FLOWS)
     quality = {key: lookup(by_priority({c: ttm_series(groups[c]) for c in cs if c in groups}, cs), ends)
@@ -296,7 +324,7 @@ def company_snapshots(facts: pd.DataFrame, split_events: pd.Series = None) -> pd
     for key, p in quality.items():
         snap[key] = p['val'].to_numpy()
     known_q = pd.DataFrame({k: p['known'].to_numpy() for k, p in quality.items()}, index=ends)
-    snap['known_quality'] = pd.concat([known.max(axis=1), known_q.max(axis=1)], axis=1).max(axis=1).to_numpy()
+    snap['known_quality'] = pd.concat([snap['known'], known_q.max(axis=1)], axis=1).max(axis=1).to_numpy()
 
     # Cover-page shares outstanding: reported as of a date between the
     # period end and the filing. Take the first one dated after each end,

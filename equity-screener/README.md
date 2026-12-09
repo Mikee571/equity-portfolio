@@ -261,8 +261,8 @@ rebalance, equal weights, net of 10 bp per side.
 
 | Portfolio | CAGR | Volatility | Sharpe (rf = 0) | Max drawdown | Excess vs universe | t-stat |
 |---|---|---|---|---|---|---|
-| Top 10 by score | 14.9% | 21.8% | 0.75 | −37% | +2.6% / yr | 0.78 |
-| All ranked survivors (~74) | 12.3% | 17.7% | 0.75 | −30% | −0.5% / yr | −0.28 |
+| Top 10 by score | 15.0% | 21.6% | 0.76 | −37% | +2.7% / yr | 0.78 |
+| All ranked survivors (~75) | 12.2% | 17.7% | 0.74 | −30% | −0.6% / yr | −0.35 |
 | Universe, equal-weighted (~970) | 12.9% | 17.2% | 0.80 | −29% | — | — |
 | SPY (reference) | 14.7% | 13.9% | 1.06 | −24% | +1.1% / yr | 0.58 |
 
@@ -276,9 +276,24 @@ changed (COP enters for 15 months of 2019–20 and did badly), and the top
 10's excess over the universe fell from +3.2% / yr (t = 0.99) to +2.6%
 (t = 0.78). The universe-wide ICs barely moved; the survivor ICs dropped a
 little (the score's t from 1.5 to 1.2).
+Second correction, same day: the diluted share count is a weighted average
+over the period, but it went through the same year-to-date + last year −
+year-to-date arithmetic as income and cash flow. With one figure at the wrong
+scale that arithmetic turned 509 counts negative, and comparatives tagged a
+year later delayed 1,283 snapshots by about ten months (median). It now takes
+the first figure filed for each period end (`fundamentals.average_series`),
+and a share count can no longer delay a snapshot. Every result in this
+section moved by a few tenths of a point; no conclusion changed. Both bugs
+were plain in the data and every unit test passed, so the backtest now runs
+data checks before computing anything (`src/backtest/checks.py`): market
+caps above 6 trillion or not positive, and ten large companies listed
+throughout (AAPL, MSFT, COP, AMD, CLX...) below the 1 bn floor, stop the
+run; implied share counts jumping tenfold in a month are reported. On the
+panel before the first fix the checks find 631 errors in 72 companies; on
+the current one, none.
 
 The top 10's excess return over the universe changes sign by sub-period:
-+4.4% a year in 2012–16, −2.9% in 2017–21, and +6.3% from December 2021 to
++4.1% a year in 2012–16, −3.0% in 2017–21, and +7.0% from December 2021 to
 September 2026. Its monthly one-way turnover is 27%.
 
 Rank IC of each factor with the next month's and next 12 months' return
@@ -287,17 +302,17 @@ Rank IC of each factor with the next month's and next 12 months' return
 | Factor | Whole universe, 1m | Whole universe, 12m | Among survivors (z-score), 1m |
 |---|---|---|---|
 | P/E (as earnings yield) | 0.009 (0.9) | 0.020 (0.8) | 0.021 (1.8) |
-| ROE | 0.015 (2.2) | 0.042 (2.7) | −0.008 (−0.8) |
-| Low D/E | −0.013 (−1.9) | −0.042 (−2.1) | −0.004 (−0.4) |
-| Low PEG | 0.002 (0.3) | −0.005 (−0.2) | 0.005 (0.5) |
+| ROE | 0.015 (2.1) | 0.041 (2.6) | −0.009 (−0.9) |
+| Low D/E | −0.013 (−1.8) | −0.041 (−2.0) | −0.004 (−0.3) |
+| Low PEG | 0.002 (0.3) | −0.004 (−0.2) | 0.005 (0.5) |
 | FCF yield | 0.019 (2.3) | 0.046 (1.8) | 0.006 (0.5) |
 | Composite score | | | 0.012 (1.2) |
 
 What this says:
 
 - **The filters alone did not add value.** Passing the five thresholds did
-  not beat the universe the survivors came from: −0.5% a year.
-- **The top 10 did better, but not reliably.** It beat the universe by 2.6%
+  not beat the universe the survivors came from: −0.6% a year.
+- **The top 10 did better, but not reliably.** It beat the universe by 2.7%
   a year, but with a 13% tracking error that is only one standard error. It
   cannot be told apart from luck, and it was negative in 2017–21. The
   score's IC among survivors (0.012, t = 1.2) tells the same story.
@@ -315,9 +330,9 @@ re-ranking the same survivors each month. Gross returns of the top 10:
 
 | Weights | Rank corr. with current score | Top 10 names in common | Excess vs universe | vs current (t) | Smallest detectable difference |
 |---|---|---|---|---|---|
-| Current (20/30/15/20/15) | 1.00 | 10 | +3.1% / yr | — | — |
-| Equal (20 each) | 0.97 | 8.0 | +1.6% / yr | −1.5% (−1.0) | 3.1% / yr |
-| Without ROE (pro rata) | 0.82 | 5.9 | −1.2% / yr | −4.3% (−1.8) | 4.8% / yr |
+| Current (20/30/15/20/15) | 1.00 | 10 | +3.2% / yr | — | — |
+| Equal (20 each) | 0.97 | 8.0 | +1.4% / yr | −1.7% (−1.1) | 3.2% / yr |
+| Without ROE (pro rata) | 0.82 | 5.8 | −1.8% / yr | −4.9% (−2.2) | 4.8% / yr |
 
 Three findings argue against changing the weights:
 
@@ -326,17 +341,17 @@ Three findings argue against changing the weights:
   could separate them.
 - **Weights chosen on past returns did not persist.** Out of 2,000 random
   weightings, those with the best top 10 in 2012–18 did worse than the
-  median in 2019–26: +1.1% a year against +4.8%. The rank correlation
-  between the two halves is −0.30. Re-fitting the weights on this sample
+  median in 2019–26: +1.2% a year against +4.7%. The rank correlation
+  between the two halves is −0.31. Re-fitting the weights on this sample
   would most likely have made the screen worse.
 - **Dropping ROE, the change the IC table suggests, did not help.** Without
-  ROE, the monthly top 10 lost 4.3% a year against the current weights
-  (t = −1.8). The names it picked had a lower
+  ROE, the monthly top 10 lost 4.9% a year against the current weights
+  (t = −2.2, one of several comparisons). In the first run the names it picked had a lower
   ROE (median 26% against 43%) and a higher average 12-month return (15.7%
   against 13.7%), so the evidence conflicts across horizons as well.
 
 The current weights were set before this data existed. They rank in the
-90th percentile of the 2,000 random weightings, which is luck as much as
+94th percentile of the 2,000 random weightings, which is luck as much as
 design. They stay unchanged.
 
 **Quality factor** (`python -m src.backtest.quality`). Does buying quality
@@ -352,8 +367,8 @@ months and costs as above.
 
 | Signal | CAGR | Volatility | Sharpe | Max drawdown | Excess vs universe (t) | By sub-period |
 |---|---|---|---|---|---|---|
-| MSCI-style (~140 names) | 13.6% | 15.8% | 0.89 | −27% | +0.3% / yr (0.2) | −3.2 / +1.9 / +2.2 |
-| Gross profitability (~136) | 13.6% | 17.5% | 0.82 | −32% | +0.6% / yr (0.3) | −0.4 / +6.0 / −3.8 |
+| MSCI-style (~140 names) | 13.5% | 15.8% | 0.89 | −27% | +0.3% / yr (0.2) | −3.4 / +2.0 / +2.2 |
+| Gross profitability (~137) | 13.7% | 17.5% | 0.83 | −32% | +0.7% / yr (0.4) | −0.4 / +6.1 / −3.5 |
 | Universe, equal-weighted | 12.9% | 17.2% | 0.80 | −29% | — | — |
 
 SPY returned 14.7% a year over the same months. Neither definition beat the
@@ -532,7 +547,7 @@ python -m pytest tests/ -v
 - The screener itself is unchanged.
 - Weight study (`python -m src.backtest.weights`): the weights stay unchanged.
 - Quality factor study (`python -m src.backtest.quality`): adds gross profit, revenue, cost of revenue and total assets to the SEC extraction, dated separately so the screener backtest is unchanged.
-- Tests: 90.
+- Tests: 104.
 
 **v0.7 (2026-10)**
 - Data validation and quarantine (`src/validation.py`). Sanity bounds now

@@ -195,3 +195,34 @@ def test_cover_shares_from_a_later_filing_are_not_used():
     ])
     snap = fu.company_snapshots(rows)
     assert np.isnan(snap.loc['2022-12-31', 'cover_shares'])
+
+
+# ---------------------------------------------------------------- share-count averages
+
+def test_diluted_shares_are_averages_not_ttm_flows():
+    """Weighted-average shares take the quarter's figure; no YTD + FY - YTD arithmetic,
+    which would turn a figure at the wrong scale into a negative count."""
+    sh = 'WeightedAverageNumberOfDilutedSharesOutstanding'
+    rows = pd.DataFrame([
+        fact(sh, '2022-01-01', '2022-12-31', 1.0e9, '2023-02-15', '10-K'),
+        fact(sh, '2022-01-01', '2022-06-30', 1.0e6, '2022-08-05'),     # YTD tagged in thousands
+        fact(sh, '2023-01-01', '2023-06-30', 1.2e9, '2023-08-05'),     # YTD
+        fact(sh, '2023-04-01', '2023-06-30', 1.1e9, '2023-08-05'),     # quarter
+    ])
+    avg = fu.average_series(fu.first_reported(rows))
+    assert avg.loc['2023-06-30', 'val'] == 1.1e9
+    assert avg.loc['2023-06-30', 'known'] == pd.Timestamp('2023-08-05')
+    assert (avg['val'] > 0).all()
+
+
+def test_average_takes_the_first_filed_figure():
+    """A quarter tagged only later as a comparative must not replace the original
+    year-to-date figure (it would date the snapshot a year late)."""
+    sh = 'WeightedAverageNumberOfDilutedSharesOutstanding'
+    rows = pd.DataFrame([
+        fact(sh, '2022-01-01', '2022-06-30', 5.0e8, '2022-08-05'),
+        fact(sh, '2022-04-01', '2022-06-30', 5.1e8, '2023-08-05'),
+    ])
+    avg = fu.average_series(fu.first_reported(rows))
+    assert avg.loc['2022-06-30', 'val'] == 5.0e8
+    assert avg.loc['2022-06-30', 'known'] == pd.Timestamp('2022-08-05')

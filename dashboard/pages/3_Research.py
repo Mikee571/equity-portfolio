@@ -20,7 +20,7 @@ score = pd.DataFrame([
     (R1, "ML direction predictor (XGBoost)", "4 assets, 2018-24", "AUC 0.43-0.52, worse than buy and hold on all 4", "No"),
     (R1, "Cointegrated pairs (stat arb)", "37 pairs, walk-forward 2012-26", "−1.9%/yr net; Kalman/OU don't fix it", "No"),
     (R1, "EMA cross, MACD", "6 assets, 2006-26", "No better than random timing", "No"),
-    (R1, "Five-factor screener, top 10", "US point-in-time, 2012-26", "+2.6%/yr vs universe, t = 0.78", "Not proven"),
+    (R1, "Five-factor screener, top 10", "US point-in-time, 2012-26", "+2.7%/yr vs universe, t = 0.78", "Not proven"),
     (R1, "Quality factor", "US, 2012-26", "+0.3-0.6%/yr, t = 0.2-0.3", "No"),
     (R1, "Commodity trend following", "ETFs, 2006-26", "Halves drawdowns; Sharpe gain CI touches zero", "Almost"),
     (R1, "Sector rotation by Fed regime", "2000-26", "+2.3%/yr, t = 1.98, mostly 2000 and 2020", "No"),

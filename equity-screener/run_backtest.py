@@ -24,7 +24,7 @@ from pathlib import Path
 import pandas as pd
 
 from src import config
-from src.backtest import analysis, fundamentals, panel, prices, sec, universe
+from src.backtest import analysis, checks, fundamentals, panel, prices, sec, universe
 
 ROOT = Path(__file__).resolve().parent
 CACHE = ROOT / 'data' / 'backtest'
@@ -84,6 +84,7 @@ def run(data: dict, refresh: bool) -> dict:
                 lambda: analysis.build_panel(data['snapshots'], close_m, data['universe'], dates),
                 refresh)
     pan = pan[pan['date'].isin(dates)]
+    checks.enforce(checks.panel_issues(pan), label='panel')    # stops the run on data errors
     fwd = analysis.forward_returns(adj_m)
     pan = analysis.attach_returns(pan, fwd)
     uni, ranked, quar = analysis.screen_history(pan)
