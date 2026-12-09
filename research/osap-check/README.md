@@ -114,6 +114,6 @@ What changes elsewhere:
 
 ## Files
 
-`comparison.csv` has every OSAP version and its subperiods, and `gp_vw.csv` / `gp_vw_monthly.csv` those of my VW backtest. The OSAP parquet files are saved in `data/` (about 50 MB; not in the repo).
+`comparison.csv` has every OSAP version and its subperiods, and `gp_vw.csv` / `gp_vw_monthly.csv` those of my VW backtest (regenerated on 9 December with the fixed panel, so they match the revision above rather than the first table). The OSAP parquet files are saved in `data/` (about 50 MB; not in the repo).
 
 `openassetpricing` depends on `wrds`, which pins pandas < 2.3. Installing it in my main Python downgraded pandas from 3.x to 2.2.3, and the screener's caches stopped loading. I keep it separately in `.venv` (to download: `.venv/Scripts/python compare.py`). The `gp_*.py` scripts run with the normal Python.
