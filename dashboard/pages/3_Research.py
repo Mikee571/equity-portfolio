@@ -53,7 +53,7 @@ score = pd.DataFrame([
     (R3, "Fama-MacBeth of gross profitability", "US >$1B, 2012-23", "t = 0.71 with controls", "No"),
     (R3, "Screener exclusions: low cash conversion, peak cycle", "Screener backtest, 2012-23", "−0.55%/yr, t = −1.13; t = 0.14", "No"),
     (R3, "PEAD in the eurozone and Japan", "2006-18, 1,067 stocks", "Eurozone long-short t = 2.3; long-only −0.07%/month net", "Long-short only"),
-    (R3, "Long-only microcaps with delisted names", "US $50-500M, 2016-23", "PEAD D10 +7.8% net, t = 1.97 < 2.24", "No"),
+    (R3, "Long-only microcaps with delisted names", "US $50-500M, 2016-23", "PEAD D10 dev t = 2.37 (after a data fix); hold-out t = 1.15 < 1.65", "No"),
     (R3, "Cash merger arbitrage", "340 deals, 2016-21", "Net alpha −3.8%/yr, t = −0.96", "No"),
     (R3, "Spin-offs", "50 spincos, 2016-21", "CAPM alpha −14.8%/yr, t = −1.95", "No"),
     (R3, "Odd-lot tender offers", "18 US self-tenders, 2016-21", "+1.75% per trade, t = 0.97; 22% lose", "No"),

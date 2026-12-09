@@ -84,7 +84,7 @@ Earnings and other events:
 | Idea | Data | Net result | Passes? |
 |---|---|---|---|
 | PEAD in the eurozone and Japan | yfinance dates and surprises, 2006–18; 442 eurozone and 625 Japanese stocks | Eurozone D10 − D1 +0.65%/month, t 2.3; buying D10, −0.07%/month net, t −0.28. Japan t 1.7 in development and in the hold-out | Long-short yes; long-only no |
-| Long-only microcaps with delisted names (earnings premium and PEAD D10) | US $50–500M, 2016–23, Alpaca and SEC data, estimated spreads | Earnings premium +20.7% gross, −9.4% net (costs of 30% a year); PEAD D10 +7.8% net, t 1.97 against a 2.24 bar, mostly 2020–23 | No |
+| Long-only microcaps with delisted names (earnings premium and PEAD D10) | US $50–500M, 2016–23, Alpaca and SEC data, estimated spreads | Earnings premium +20.7% gross, −9.4% net (costs of 30% a year); PEAD D10 +7.8% net, t 1.97 against a 2.24 bar, mostly 2020–23. Re-run on 9 Dec with corrected market caps (ConocoPhillips had been in the universe as a microcap): PEAD D10 +8.0% net, t 2.37, passes development; hold-out 2024–26 +13.3% net, t 1.15 against a 1.65 bar, fails | No |
 | Cash merger arbitrage | 340 deals from EDGAR, 2016–21, delisted names included | Net alpha −3.8%/yr, t −0.96; eleven broken deals eat a third of the gains | No |
 | Spin-offs | 50 spincos from EDGAR (Form 10-12B), 2016–21 | CAPM alpha −14.8%/yr, t −1.95; the CSD ETF also lags SPY | No |
 | Odd-lot tender offers | 18 US self-tenders, 2016–21 | +1.75% per trade, t 0.97, $67 on average; 22% lose, and the price doesn't converge to the tender price | No |
@@ -111,7 +111,7 @@ With this many tests you have to count. If nothing worked, with 40-odd tests and
 
 ## Pass, ruled out or inconclusive
 
-On 9 December 2026 I fixed a bug in the screener panel's market caps: some filings tag the share count at the wrong scale (see [osap-check](research/osap-check)). I re-ran the development period of every test that uses that panel with the same pre-registered analysis. That's a data fix, not a second attempt. No verdict changed. The screener went from +3.2% to +2.6% a year over its universe, and the rest moved in the second decimal.
+On 9 December 2026 I fixed a bug in the screener panel's market caps: some filings tag the share count at the wrong scale (see [osap-check](research/osap-check)). I re-ran the development period of every test that uses that panel with the same pre-registered analysis. That's a data fix, not a second attempt. Only one verdict changed. The screener went from +3.2% to +2.6% a year over its universe, and most of the rest moved in the second decimal. The microcaps test computed market caps on its own, only from diluted shares, and had the same problem. Corrected, its PEAD D10 passed development (t 2.37 against 2.24). I knew it had been close before, so I opened the hold-out with that in mind. It failed (t 1.15 against 1.65), so the verdict is still no.
 
 In mid-November I went back over the tables with a different question. A "No" can mean that the effect isn't there, or that the test couldn't have seen it. To separate them, for each test with a comparable measure I took the 95% interval of its main number and compared it with the smallest effect I would care about: 1 point a year for a long-only portfolio against its benchmark, 2 for a long-short, 0.10 of Sharpe difference, the round-trip cost for a per-trade measure, and so on.
 
