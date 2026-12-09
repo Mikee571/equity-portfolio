@@ -74,5 +74,18 @@ def split_factor_after(events: pd.Series, dates) -> np.ndarray:
 
 
 def month_end(frame: pd.DataFrame) -> pd.DataFrame:
-    """Last available value of each calendar month, indexed by month end."""
-    return frame.resample('ME').last()
+    """
+    Last available value of each calendar month, indexed by month end.
+
+    A final month the data doesn't cover to its end is dropped: its last value
+    is not a month-end price, and a return to it would be a partial month
+    counted as a whole one. "Covered" means the data reaches the month's last
+    business day, or the business day before it (a holiday on the last day).
+    """
+    m = frame.resample('ME').last()
+    if len(m):
+        last = frame.index.max()
+        last_bday = last + pd.offsets.BMonthEnd(0)
+        if last < last_bday - pd.offsets.BDay(1):
+            m = m.iloc[:-1]
+    return m

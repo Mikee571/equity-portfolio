@@ -261,10 +261,10 @@ rebalance, equal weights, net of 10 bp per side.
 
 | Portfolio | CAGR | Volatility | Sharpe (rf = 0) | Max drawdown | Excess vs universe | t-stat |
 |---|---|---|---|---|---|---|
-| Top 10 by score | 15.0% | 21.6% | 0.76 | −37% | +2.7% / yr | 0.78 |
-| All ranked survivors (~75) | 12.2% | 17.7% | 0.74 | −30% | −0.6% / yr | −0.35 |
-| Universe, equal-weighted (~970) | 12.9% | 17.2% | 0.80 | −29% | — | — |
-| SPY (reference) | 14.7% | 13.9% | 1.06 | −24% | +1.1% / yr | 0.58 |
+| Top 10 by score | 14.3% | 22.1% | 0.72 | −43% | +2.2% / yr | 0.63 |
+| All ranked survivors (~75) | 12.0% | 17.8% | 0.73 | −31% | −0.7% / yr | −0.44 |
+| Universe, equal-weighted (~980) | 13.0% | 17.2% | 0.80 | −29% | — | — |
+| SPY (reference) | 14.7% | 13.9% | 1.06 | −24% | +1.0% / yr | 0.57 |
 
 Correction, 9 December 2026: the panel's market caps had a bug. Some
 filings tag the cover-page or diluted share count at the wrong scale (AMD at
@@ -292,8 +292,25 @@ run; implied share counts jumping tenfold in a month are reported. On the
 panel before the first fix the checks find 631 errors in 72 companies; on
 the current one, none.
 
+Third round of fixes, also 9 December, from a review of what was still
+known to be wrong. ExxonMobil was missing: in 2025 it put a new holding
+company on top, the SEC ticker file points XOM to that new CIK, and the
+history is under the old one (`universe.PREDECESSOR`). Bringing it back
+showed two more gaps. Exxon stopped tagging the diluted share average in
+2013, so the basic average is now a fallback; and its 2011 10-Qs tag no
+share count at all, so a filing with neither count now carries the last
+accepted one if it is under 400 days old (`panel.with_mcap_shares`). About
+2,500 company-months gained a market cap and 750 changed, nearly all small
+moves. The top 10's excess over the universe fell from +2.7% to +2.2% a
+year (t from 0.78 to 0.63) and its worst drawdown deepened from −37% to
+−43%. The tests that use this panel were not re-run for this: they had all
+failed, and a small data fix is not a reason to look at them again. A
+final month the price data doesn't cover to its end is now dropped
+(`prices.month_end`); the backtest already cut there, but two newer
+scripts didn't.
+
 The top 10's excess return over the universe changes sign by sub-period:
-+4.1% a year in 2012–16, −3.0% in 2017–21, and +7.0% from December 2021 to
++4.3% a year in 2012–16, −5.0% in 2017–21, and +7.3% from December 2021 to
 September 2026. Its monthly one-way turnover is 27%.
 
 Rank IC of each factor with the next month's and next 12 months' return
@@ -301,19 +318,19 @@ Rank IC of each factor with the next month's and next 12 months' return
 
 | Factor | Whole universe, 1m | Whole universe, 12m | Among survivors (z-score), 1m |
 |---|---|---|---|
-| P/E (as earnings yield) | 0.009 (0.9) | 0.020 (0.8) | 0.021 (1.8) |
-| ROE | 0.015 (2.1) | 0.041 (2.6) | −0.009 (−0.9) |
+| P/E (as earnings yield) | 0.009 (0.9) | 0.019 (0.8) | 0.021 (1.8) |
+| ROE | 0.014 (2.1) | 0.039 (2.5) | −0.008 (−0.8) |
 | Low D/E | −0.013 (−1.8) | −0.041 (−2.0) | −0.004 (−0.3) |
-| Low PEG | 0.002 (0.3) | −0.004 (−0.2) | 0.005 (0.5) |
+| Low PEG | 0.003 (0.4) | −0.003 (−0.1) | 0.005 (0.6) |
 | FCF yield | 0.019 (2.3) | 0.046 (1.8) | 0.006 (0.5) |
 | Composite score | | | 0.012 (1.2) |
 
 What this says:
 
 - **The filters alone did not add value.** Passing the five thresholds did
-  not beat the universe the survivors came from: −0.6% a year.
-- **The top 10 did better, but not reliably, and less than it looks.** With survivors only it beat the universe by 2.7%
-  a year, but with a 13% tracking error that is only one standard error. It
+  not beat the universe the survivors came from: −0.7% a year.
+- **The top 10 did better, but not reliably, and less than it looks.** With survivors only it beat the universe by 2.2%
+  a year, but with a 13% tracking error that is less than one standard error. It
   cannot be told apart from luck, and it was negative in 2017–21. The
   score's IC among survivors (0.012, t = 1.2) tells the same story.
   Adding delisted companies for 2016–26 takes it to −0.7% a year over
@@ -332,9 +349,9 @@ re-ranking the same survivors each month. Gross returns of the top 10:
 
 | Weights | Rank corr. with current score | Top 10 names in common | Excess vs universe | vs current (t) | Smallest detectable difference |
 |---|---|---|---|---|---|
-| Current (20/30/15/20/15) | 1.00 | 10 | +3.2% / yr | — | — |
-| Equal (20 each) | 0.97 | 8.0 | +1.4% / yr | −1.7% (−1.1) | 3.2% / yr |
-| Without ROE (pro rata) | 0.82 | 5.8 | −1.8% / yr | −4.9% (−2.2) | 4.8% / yr |
+| Current (20/30/15/20/15) | 1.00 | 10 | +2.7% / yr | — | — |
+| Equal (20 each) | 0.97 | 8.0 | +0.7% / yr | −2.0% (−1.3) | 3.3% / yr |
+| Without ROE (pro rata) | 0.82 | 5.8 | −1.7% / yr | −4.4% (−2.1) | 4.5% / yr |
 
 Three findings argue against changing the weights:
 
@@ -343,17 +360,17 @@ Three findings argue against changing the weights:
   could separate them.
 - **Weights chosen on past returns did not persist.** Out of 2,000 random
   weightings, those with the best top 10 in 2012–18 did worse than the
-  median in 2019–26: +1.2% a year against +4.7%. The rank correlation
-  between the two halves is −0.31. Re-fitting the weights on this sample
+  median in 2019–26: +0.6% a year against +4.5%. The rank correlation
+  between the two halves is −0.29. Re-fitting the weights on this sample
   would most likely have made the screen worse.
 - **Dropping ROE, the change the IC table suggests, did not help.** Without
-  ROE, the monthly top 10 lost 4.9% a year against the current weights
-  (t = −2.2, one of several comparisons). In the first run the names it picked had a lower
+  ROE, the monthly top 10 lost 4.4% a year against the current weights
+  (t = −2.1, one of several comparisons). In the first run the names it picked had a lower
   ROE (median 26% against 43%) and a higher average 12-month return (15.7%
   against 13.7%), so the evidence conflicts across horizons as well.
 
 The current weights were set before this data existed. They rank in the
-94th percentile of the 2,000 random weightings, which is luck as much as
+91st percentile of the 2,000 random weightings, which is luck as much as
 design. They stay unchanged.
 
 **Quality factor** (`python -m src.backtest.quality`). Does buying quality
@@ -369,9 +386,9 @@ months and costs as above.
 
 | Signal | CAGR | Volatility | Sharpe | Max drawdown | Excess vs universe (t) | By sub-period |
 |---|---|---|---|---|---|---|
-| MSCI-style (~140 names) | 13.5% | 15.8% | 0.89 | −27% | +0.3% / yr (0.2) | −3.4 / +2.0 / +2.2 |
-| Gross profitability (~137) | 13.7% | 17.5% | 0.83 | −32% | +0.7% / yr (0.4) | −0.4 / +6.1 / −3.5 |
-| Universe, equal-weighted | 12.9% | 17.2% | 0.80 | −29% | — | — |
+| MSCI-style (~140 names) | 13.3% | 15.7% | 0.88 | −27% | +0.1% / yr (0.0) | −3.5 / +1.6 / +2.1 |
+| Gross profitability (~137) | 13.5% | 17.4% | 0.82 | −32% | +0.5% / yr (0.3) | −0.8 / +6.0 / −3.7 |
+| Universe, equal-weighted | 13.0% | 17.2% | 0.80 | −29% | — | — |
 
 SPY returned 14.7% a year over the same months. Neither definition beat the
 universe in a way distinguishable from luck, and both lagged SPY. The
@@ -404,7 +421,7 @@ Two more findings:
   version the names that only appear there returned 2.9% a month, those
   that only appear in the full version 0.6%. Knowing a company is still
   listed today is a selection towards the ones that did well. 2012–15 can't
-  be corrected (no delisted prices), so the +2.7% above is an upper bound.
+  be corrected (no delisted prices), so the +2.2% above is an upper bound.
 - **US only.** Europe has no free point-in-time source with comparable
   coverage.
 - **Simplifications.** Rebalancing is monthly, not weekly. There are no
@@ -556,7 +573,7 @@ python -m pytest tests/ -v
 - The screener itself is unchanged.
 - Weight study (`python -m src.backtest.weights`): the weights stay unchanged.
 - Quality factor study (`python -m src.backtest.quality`): adds gross profit, revenue, cost of revenue and total assets to the SEC extraction, dated separately so the screener backtest is unchanged.
-- Tests: 106.
+- Tests: 109.
 
 **v0.7 (2026-10)**
 - Data validation and quarantine (`src/validation.py`). Sanity bounds now

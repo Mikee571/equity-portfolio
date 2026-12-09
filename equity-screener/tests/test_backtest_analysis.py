@@ -263,3 +263,29 @@ def test_mcap_shares_ignores_impossible_counts():
         'cover_shares': [float('nan'), float('nan')], 'diluted_shares': [5.9e12, 5.85e6]})
     out = panel.with_mcap_shares(snaps)
     assert np.isnan(out['mcap_shares'].iloc[0]) and out['mcap_shares'].iloc[1] == 5.85e6
+
+
+def test_month_end_drops_partial_final_month():
+    from src.backtest import prices
+    idx = pd.bdate_range('2026-08-03', '2026-10-07')
+    m = prices.month_end(pd.DataFrame({'x': range(len(idx))}, index=idx))
+    assert m.index[-1] == pd.Timestamp('2026-09-30')
+    idx2 = pd.bdate_range('2026-08-03', '2026-09-29')          # one business day short: still complete
+    assert prices.month_end(pd.DataFrame({'x': range(len(idx2))}, index=idx2)).index[-1] == pd.Timestamp('2026-09-30')
+    idx3 = pd.bdate_range('2026-08-03', '2026-09-30')
+    assert len(prices.month_end(pd.DataFrame({'x': range(len(idx3))}, index=idx3))) == 2
+
+
+def test_successor_holding_company_maps_to_predecessor():
+    from src.backtest import universe
+    u = pd.DataFrame({'symbol': ['XOM', 'AAPL'], 'cik': [2115436, 320193]})
+    assert universe.use_predecessors(u)['cik'].tolist() == [34088, 320193]
+
+
+def test_filing_without_any_count_carries_recent_one():
+    from src.backtest import panel
+    s = pd.DataFrame({'cik': [1, 1, 1], 'period_end': pd.to_datetime(['2010-12-31', '2011-09-30', '2013-09-30']),
+                      'known': pd.to_datetime(['2011-02-25', '2011-11-03', '2013-11-03']),
+                      'cover_shares': [4.9e9, np.nan, np.nan], 'diluted_shares': [np.nan, np.nan, np.nan]})
+    out = panel.with_mcap_shares(s)['mcap_shares'].tolist()
+    assert out[0] == 4.9e9 and out[1] == 4.9e9 and np.isnan(out[2])   # the third is too stale

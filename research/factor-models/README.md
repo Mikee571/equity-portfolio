@@ -1,6 +1,6 @@
 # Factor regressions: alpha, or just factor exposure?
 
-October 2026, re-run in December. The screener's top 10 beat its universe by 2.7% a year in the backtest (t ≈ 0.8). The standard question in asset management is whether that is skill or just exposure to known factors, so I regressed my backtested portfolios on the Fama-French factors.
+October 2026, re-run in December. The screener's top 10 beat its universe by 2.7% a year in the backtest (t ≈ 0.8) when I ran these regressions; after a third data fix on 9 December it's 2.2% (t ≈ 0.6), and I haven't re-run them for that. The standard question in asset management is whether that is skill or just exposure to known factors, so I regressed my backtested portfolios on the Fama-French factors.
 
 ![Alphas](figures/alphas.png)
 

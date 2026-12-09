@@ -42,13 +42,15 @@ The backtest charges a flat 10 bp per side. I reran it on survivors from Februar
 
 The top 10 turns over 27% a month, about 12 orders a month, and the average half-spread it trades at is 0.31% (median 0.11%). The screen often buys stocks less liquid than the average company in a universe above $1B.
 
+Figures from the panel after the third data fix of 9 December (ExxonMobil and missing share counts, see the screener README); on the earlier panel the top 10 was +2.1% with flat costs and −1.6% for the euro account.
+
 | Costs | Top 10 CAGR | Universe CAGR | Top 10 − universe | t |
 |---|---|---|---|---|
-| Flat 10 bp | 14.5% | 13.3% | +2.1% | 0.47 |
-| Estimated spread | 12.8% | 12.9% | +0.9% | 0.21 |
-| Spread + 0.5% FX (euro account) | 9.2% | 12.0% | −1.6% | −0.36 |
-| IBKR, $4,000 | 8.7% | 12.9% | −2.8% | −0.63 |
-| IBKR, $20,000 | 12.0% | 12.9% | +0.2% | 0.04 |
+| Flat 10 bp | 13.3% | 13.4% | +1.2% | 0.26 |
+| Estimated spread | 11.6% | 12.9% | 0.0% | 0.01 |
+| Spread + 0.5% FX (euro account) | 8.1% | 12.1% | −2.5% | −0.56 |
+| IBKR, $4,000 | 7.6% | 12.9% | −3.7% | −0.83 |
+| IBKR, $20,000 | 10.8% | 12.9% | −0.7% | −0.16 |
 
 The universe column has the same cost model as the top 10, except in the IBKR rows, where it carries only the spread (a fixed fee on 1,000 orders a month makes no sense). The excess is the mean of the monthly differences, not the difference of the CAGRs.
 
@@ -58,9 +60,10 @@ The Abdi-Ranaldo spread is a noisy estimate stock by stock, and for large caps i
 
 ## A second calculation
 
-I can't get a second person, but I can get a second calculation. I took only the list of top 10 stocks each month and recomputed the return with yfinance prices and plain pandas, without going through any of the backtest code (price loading, forward returns or weights). In the 154 months where yfinance has all ten stocks, the correlation with the backtest is 0.998 and the median difference is zero. Two months differ by more than a point:
+I can't get a second person, but I can get a second calculation. I took only the list of top 10 stocks each month and recomputed the return with yfinance prices and plain pandas, without going through any of the backtest code (price loading, forward returns or weights). In the 153 months where yfinance has all ten stocks, the correlation with the backtest is 0.9998, the median difference is zero, and the CAGR is 14.92% in the backtest against 14.84%. One month differs by more than a point:
 
-- October 2026 (−4.6 points). The backtest's prices end on 7 October, so its last month is partial but counted as a whole month. It's one month out of 177; without it the backtest CAGR is 15.73% and the independent one 15.66%. It is a small bug I hadn't seen, and I've noted it.
 - December 2020 (+1.2 points for the portfolio), from Supernus: +18.1% in the backtest, +6% in yfinance. Here yfinance is wrong: for SUPN in those weeks it returns prices around $5 that don't belong to Supernus. Alpaca's ($21.30 to $25.16) are the right ones.
+
+A first pass also showed October 2026 off by 4.6 points. That wasn't the backtest, which already stopped at the last complete month, but this script and the cost script, whose last month only ran to 7 October. `prices.month_end` now drops a final month the data doesn't cover to its end.
 
 This checks the return engine, not the selection (reading XBRL, building the panel, scoring). That side I checked against Open Source Asset Pricing ([osap-check](../osap-check), correlation 0.88 on gross profitability) and with the data checks added in December. What none of this can catch is a design choice I can't see myself. Only another person reviewing it would fix that.

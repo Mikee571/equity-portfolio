@@ -44,6 +44,7 @@ def debt_total(snap: pd.DataFrame, variant: str = DEBT_VARIANT) -> pd.Series:
 AGREE = 3.0     # two counts this close agree
 JUMP = 10.0     # a count this far from a confirmed previous one is suspect
 MAX_SHARES = 5e10   # no US company has had this many shares (NVDA ~2.4e10 after its 2024 split)
+CARRY_DAYS = 400                     # how stale a carried count may be
 
 
 def _scale_error(a: float, b: float) -> bool:
@@ -79,18 +80,25 @@ def with_mcap_shares(snapshots: pd.DataFrame) -> pd.DataFrame:
     A cover count with no diluted count to check it, exactly 1e3 or 1e6 times
     a confirmed p, is a scale error (p carried; Vivint Solar 2020). A count
     above MAX_SHARES is never used (the previous one is carried, if any).
+    A filing with neither count carries the last accepted one if that came
+    from a filing known at most CARRY_DAYS earlier (ExxonMobil's 2011 10-Qs
+    tag no share count at all).
     """
     s = snapshots.sort_values(['cik', 'known', 'period_end'])
     out = np.full(len(s), np.nan)
     cik, cover, dil = s['cik'].to_numpy(), s['cover_shares'].to_numpy(float), s['diluted_shares'].to_numpy(float)
-    prev, last, last_cover, confirmed = None, np.nan, np.nan, False
+    known = s['known'].to_numpy('datetime64[ns]')
+    prev, last, last_cover, confirmed, last_known = None, np.nan, np.nan, False, None
     for i in range(len(s)):
         if cik[i] != prev:
-            prev, last, last_cover, confirmed = cik[i], np.nan, np.nan, False
+            prev, last, last_cover, confirmed, last_known = cik[i], np.nan, np.nan, False, None
         c, d = cover[i], dil[i]
         has_c, has_d = c > 0, d > 0          # False for NaN and for zero or negative tags
         trust = np.isnan(last) or not confirmed
-        if not has_c:
+        if not has_c and not has_d:
+            fresh = last_known is not None and known[i] - last_known <= np.timedelta64(CARRY_DAYS, 'D')
+            v = last if fresh else np.nan    # a filing with no count at all: the last one, if recent
+        elif not has_c:
             v = d if has_d and (trust or not _far(d, last, JUMP)) else (last if has_d else np.nan)
         elif not has_d and not trust and _scale_error(c, last):
             v = last                         # cover alone, a thousand or a million times off
@@ -105,6 +113,8 @@ def with_mcap_shares(snapshots: pd.DataFrame) -> pd.DataFrame:
                                  or (last_cover > 0 and not _far(c, last_cover, AGREE))):
             confirmed = True
         if not np.isnan(v):
+            if has_c or has_d:
+                last_known = known[i]
             last = v
         if has_c:
             last_cover = c

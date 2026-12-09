@@ -47,6 +47,21 @@ def yahoo_symbol(tv_name: str) -> str:
     return tv_name.replace('.', '-').replace('/', '-')
 
 
+# A company that put a new holding company on top keeps its ticker, but the SEC
+# ticker file points to the new CIK, which has almost no history. The filings
+# that matter for a backtest are under the predecessor. Checked by hand on
+# 9-Dec-2026: among current US stocks above $20B whose SEC history starts in
+# 2022 or later, only ExxonMobil is such a case; the rest are IPOs and spin-offs.
+PREDECESSOR = {2115436: 34088}   # ExxonMobil Holdings -> Exxon Mobil Corp
+
+
+def use_predecessors(uni: pd.DataFrame) -> pd.DataFrame:
+    """Replace successor holding-company CIKs by the CIK that holds the history."""
+    out = uni.copy()
+    out['cik'] = out['cik'].replace(PREDECESSOR)
+    return out
+
+
 def build_universe(sec_tickers: pd.DataFrame, min_mcap: float = HIST_MCAP_MIN) -> pd.DataFrame:
     """
     Current US universe after the live screener's cleaning (financials,
@@ -62,4 +77,4 @@ def build_universe(sec_tickers: pd.DataFrame, min_mcap: float = HIST_MCAP_MIN) -
     mapped = clean[clean['cik'].notna()].copy()
     mapped['cik'] = mapped['cik'].astype(int)
     print(f"  Mapped to a SEC CIK: {len(mapped)} of {len(clean)}")
-    return mapped.drop_duplicates('cik').reset_index(drop=True)
+    return use_predecessors(mapped).drop_duplicates('cik').reset_index(drop=True)

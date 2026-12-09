@@ -45,7 +45,10 @@ FLOWS = {
 # the wrong scale, can even turn them negative). Each period end takes the
 # first figure filed for it (shortest period if several), usually the quarter.
 AVERAGES = {
-    'diluted_shares': ['WeightedAverageNumberOfDilutedSharesOutstanding'],
+    # basic as a fallback where a filer stopped tagging diluted (ExxonMobil after
+    # 2013); for large companies the two differ by a percent or two
+    'diluted_shares': ['WeightedAverageNumberOfDilutedSharesOutstanding',
+                       'WeightedAverageNumberOfSharesOutstandingBasic'],
 }
 INSTANTS = {
     'equity': ['StockholdersEquity',
@@ -80,7 +83,8 @@ DEBT_CONCEPTS = [
 # one this recent.
 DEBT_CARRY_DAYS = 400
 PER_SHARE = {'EarningsPerShareDiluted', 'EarningsPerShareBasicAndDiluted', 'EarningsPerShareBasic'}
-SHARE_COUNTS = {'WeightedAverageNumberOfDilutedSharesOutstanding', 'EntityCommonStockSharesOutstanding'}
+SHARE_COUNTS = {'WeightedAverageNumberOfDilutedSharesOutstanding', 'WeightedAverageNumberOfSharesOutstandingBasic',
+                'EntityCommonStockSharesOutstanding'}
 COVER_SHARES = 'EntityCommonStockSharesOutstanding'
 
 
