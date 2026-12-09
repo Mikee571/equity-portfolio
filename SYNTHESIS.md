@@ -38,7 +38,7 @@ For these I wrote the question, the data, the test and the pass criterion in a `
 |---|---|---|---|
 | [Post-earnings drift (PEAD)](research/pead) | 86,000 announcements, 2012–26, real 8-K dates | Development D10 − D1 t 2.2; hold-out t 1.0; buyable long leg ≈ 0 | No |
 | [13F clone of concentrated managers](research/clone-13f) | SEC 13F data sets, 2014–23 | +0.09%/yr over the universe (t 0.02), −0.5% against SPY | No |
-| [Cash profitability filter](research/profitability-filter) | US point-in-time, 2012–23 | +0.43%/yr, t 0.77 | No |
+| [Cash profitability filter](research/profitability-filter) | US point-in-time, 2012–23 | +0.44%/yr, t 0.80 | No |
 | [Intraday momentum on SPY](research/intraday-momentum) (replication) | 1-minute bars, 2016–26 | Replica matches the paper (0.99 correlation); +0.9%/yr since publication vs SPY +20% | No |
 | Earnings announcement premium (predicted dates, [−5, +5]) | US, 74,692 announcements, 2012–23 | +3.4%/yr gross (t 1.4), −1.7% net; only works in ~$170M microcaps | No |
 | Long-only small value tilt (Ken French data) | Developed and Europe 1990–2026, US 1926–2026 | Developed +1.7%/yr net (t 1.1); 2014–26 −1.9%; without 2000–04, −0.7%; US from +6% to +2.3% after 1992 | No |

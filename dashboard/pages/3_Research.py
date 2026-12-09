@@ -30,7 +30,7 @@ score = pd.DataFrame([
     (R1, "Short-term reversal, RSI(2)", "6 ETFs, 1993-2026", "Edge fell from 0.80% to 0.12% per trade", "Not any more"),
     (R2, "Post-earnings drift (PEAD)", "86,000 announcements, 2012-26", "Development t = 2.2, hold-out t = 1.0; long leg ≈ 0", "No"),
     (R2, "13F clone of concentrated managers", "SEC 13F data sets, 2014-23", "+0.09%/yr vs universe, t = 0.02", "No"),
-    (R2, "Cash profitability filter", "US point-in-time, 2012-23", "+0.43%/yr, t = 0.77", "No"),
+    (R2, "Cash profitability filter", "US point-in-time, 2012-23", "+0.44%/yr, t = 0.80", "No"),
     (R2, "Intraday momentum on SPY (replication)", "1-minute bars, 2016-26", "+0.9%/yr since publication vs SPY +20%", "No"),
     (R2, "Earnings announcement premium", "US, 74,692 announcements, 2012-23", "+3.4%/yr gross, −1.7% net", "No"),
     (R2, "Long-only small value tilt", "Developed 1990-2026, US 1926-2026", "Developed +1.7%/yr net, t = 1.1; negative since 2014", "No"),
