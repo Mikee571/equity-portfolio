@@ -111,6 +111,8 @@ With this many tests you have to count. If nothing worked, with 40-odd tests and
 
 ## Pass, ruled out or inconclusive
 
+On 9 December 2026 I fixed a bug in the screener panel's market caps: some filings tag the share count at the wrong scale (see [osap-check](research/osap-check)). I re-ran the development period of every test that uses that panel with the same pre-registered analysis. That's a data fix, not a second attempt. No verdict changed. The screener went from +3.2% to +2.6% a year over its universe, and the rest moved in the second decimal.
+
 In mid-November I went back over the tables with a different question. A "No" can mean that the effect isn't there, or that the test couldn't have seen it. To separate them, for each test with a comparable measure I took the 95% interval of its main number and compared it with the smallest effect I would care about: 1 point a year for a long-only portfolio against its benchmark, 2 for a long-short, 0.10 of Sharpe difference, the round-trip cost for a per-trade measure, and so on.
 
 - Pass: it met its own bar.

@@ -36,3 +36,5 @@ I'm not using it, and I don't open the 2024–26 hold-out, for the same reason a
 Some variants could come out differently and are left untested: a single manager chosen in advance, new positions instead of held ones, or conviction weighting. I'm not testing them now. Each would be another attempt on the same data, and picking the "good" manager after the fact is exactly the bias in Faber-style backtests.
 
 `python fetch_13f.py`, then `python build_clone.py`. `build_clone.py --holdout` is written but I haven't run it.
+
+9 December 2026: re-run after fixing a market-cap bug in the screener panel (see [osap-check](../osap-check)). Same result: +0.09%/yr over the universe (t 0.02), −0.52% vs SPY. Hold-out still closed. `monthly_dev.csv` is the new run.

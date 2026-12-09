@@ -50,3 +50,5 @@ I'm not using it. What can be captured by buying the companies I can actually tr
 As a method, this is the cleanest test I've done: rules written first, the real announcement date, point-in-time first-filed data and a hold-out I didn't look at. The result is negative, but the process is the part I'd want someone to look at.
 
 To rerun it: `fetch_filings.py`, `build_sue.py`, `run_pead.py`, then `run_pead.py --holdout`. The SEC data (about 5,000 JSON files in `data/raw`) isn't in the repo.
+
+9 December 2026: re-run after fixing a market-cap bug in the screener panel (see [osap-check](../osap-check)). Identical output (D10 − D1 +6.86%, t 2.20; D10 − universe net +0.76%); the panel is only used for size terciles. I re-ran the development period only.

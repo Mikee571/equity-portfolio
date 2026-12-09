@@ -43,3 +43,5 @@ In single stocks the effect seems to be there, but it's weak, recent and expensi
 A side result that fed into the mean-reversion project: one-month reversal in this same universe comes out at roughly zero (t = 0.2).
 
 To reproduce: build the screener backtest caches first (`python run_backtest.py` in `equity-screener/`), then run the scripts here.
+
+9 December 2026: re-run after fixing a market-cap bug in the screener panel (see [osap-check](../osap-check)). Practically the same: winners − losers 12-1 +6.3%/yr (t 1.7), winners − universe +2.7% (t 1.4). The panel is only used for the $1bn filter. The CSV here is still the August 2026 version used by the factor regressions.

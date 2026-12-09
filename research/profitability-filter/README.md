@@ -22,3 +22,5 @@ I'm not using it. I don't open the 2024–26 hold-out either: since development 
 This fits the OSAP scan: the profitability family has t-stats of 2 to 2.7 in CRSP portfolios with hundreds of names, and in my universe of survivors above $1bn it stays at t 0.8. If the effect exists, it's too small for my data, and the screener already picks it up through ROE.
 
 `python run_filter.py` reproduces development. `run_filter.py --holdout` is written but I haven't run it.
+
+9 December 2026: re-run after fixing a market-cap bug in the screener panel (see [osap-check](../osap-check)). Practically the same: universe without the bottom quintile +0.44%/yr (t 0.80), bottom quintile −1.96% (t −0.89). Still fails; hold-out still closed. `monthly_dev.csv` is the new run.
