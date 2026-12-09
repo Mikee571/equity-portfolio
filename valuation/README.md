@@ -5,7 +5,7 @@
 | [`micron/`](micron) | Three-scenario DCF of Micron at the top of a memory cycle (Excel, built from SEC XBRL data) |
 | [`jpm/`](jpm) | Residual income model of JPMorgan with three ROTE scenarios, the implied ROTE and peers (Excel, built from SEC data and the Q3 2026 release) |
 | [`gtt/`](gtt) | Three-scenario DCF of GTT, driven by its order book and royalties per ship (Excel, built from company press releases) |
-| [`adobe/`](adobe) | Four-scenario DCF of Adobe around AI disruption, with a reverse DCF of what the price implies (Excel, built from SEC XBRL data and the Q3 FY2026 release) |
+| [`adobe/`](adobe) | Four-scenario DCF of Adobe around AI disruption, with a reverse DCF of what the price implies (Excel, built from SEC XBRL data and the Q4 FY2026 release; revised 2026-12-09 after the FY2027 guide) |
 | [`deckers/`](deckers) | Four-scenario DCF of Deckers with revenue built by brand (HOKA, UGG), and a reverse DCF of the brand growth the price implies (Excel, built from SEC XBRL data and the Q2 FY2027 release) |
 | [`intuit/`](intuit) | Four-scenario DCF of Intuit by segment, without Mailchimp, with platform costs that don't shrink when TurboTax does, and a reverse DCF (Python only, built from SEC XBRL data and the Q1 FY2027 release) |
 | `models.py` | The same models in Python, used by the dashboard and the Monte Carlo |

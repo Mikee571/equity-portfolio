@@ -3,7 +3,9 @@
 The scenarios differ only in revenue growth, operating margin and terminal growth. Margin is after stock-based
 compensation (SBC is treated as a cash cost by default; there is a switch).
 Historical data: SEC XBRL company facts (data/adbe_annual_raw.csv, data/adbe_quarterly_raw.csv, built by extract.py).
-Guidance: Q3 FY2026 press release (8-K, 2026-09-10). Market data and consensus: Yahoo Finance, close 2026-10-23.
+Results and FY2027 targets: Q4 FY2026 press release (8-K, 2026-12-09) and earnings script. Market data: Yahoo Finance,
+close 2026-12-09 (before the results came out after the close).
+Revised 2026-12-09 after the Q4 results; the October version is in git history (commit 3cbd025).
 Peers: TradingView, 2026-10-25 (data/peers_tradingview_20261025.csv).
 Run: python build_model.py, then open in Excel (or recalculate) to cache values.
 """
@@ -68,19 +70,19 @@ inp.column_dimensions["N"].width = 100
 put(inp, "A1", "Adobe: inputs and scenario levers ($mm unless stated)", bold=True)
 put(inp, "A2", "Blue = hardcoded input. Yellow = key assumption. Black = formula. Sources in column N.", italic=True)
 
-cash_aug = Q.loc["2026-08-28", "Cash"] + Q.loc["2026-08-28", "ST_Inv"]
-debt_aug = Q.loc["2026-08-28", "Debt_total"] + Q.loc["2026-08-28", "Debt_ST"]
+cash_end = 4726 + 1221          # Q4 FY2026 press release balance sheet, 27 Nov 2026
+debt_end = 1349 + 4743
 ROWS = [
     (4, "Market data and capital structure", None, None, None),
-    (5, "Share price ($)", 263.82, USD2, "Yahoo Finance, close 2026-10-23 (52-week range $190.12-363.70)"),
-    (6, "Shares outstanding (mm)", 389.2, "0.0", "Yahoo Finance; 10-Q: 391.0mm at 2026-08-28; Q4 FY26 diluted count guided at ~389mm"),
-    (7, "Cash and short-term investments at 28 Aug 2026", round(cash_aug), USD,
-     "10-Q Q3 FY26: cash 4,359 + short-term investments 1,280"),
-    (8, "Debt at 28 Aug 2026", round(debt_aug), USD, "10-Q Q3 FY26: long-term debt 4,766 + current portion 1,597"),
+    (5, "Share price ($)", 208.10, USD2, "Yahoo Finance, close 2026-12-09, before the results (after-hours $196.88, -5.4%)"),
+    (6, "Shares outstanding (mm)", 388.0, "0.0", "Q4 FY26 diluted share count (press release); 8.2mm bought back in Q4; FY27 guide ~365mm"),
+    (7, "Cash and short-term investments at 27 Nov 2026", cash_end, USD,
+     "Q4 FY26 press release: cash 4,726 + short-term investments 1,221"),
+    (8, "Debt at 27 Nov 2026", debt_end, USD, "Q4 FY26 press release: long-term debt 4,743 + current portion 1,349"),
     (9, "Net cash / (net debt)", "=B7-B8", USD, "Formula"),
     (11, "Discount rate (same method as the Micron model)", None, None, None),
-    (12, "Risk-free rate (US 10-year)", 0.0499, PCT, "^TNX close 2026-10-23: 4.99%"),
-    (13, "Raw beta (5y monthly)", 1.415, "0.00", "Yahoo Finance"),
+    (12, "Risk-free rate (US 10-year)", 0.0494, PCT, "^TNX close 2026-12-09: 4.94%"),
+    (13, "Raw beta (5y monthly)", 1.394, "0.00", "Yahoo Finance, 2026-12-09 (1.415 in October)"),
     (14, "Adjusted beta (Blume: 0.67 x raw + 0.33)", "=0.67*B13+0.33", "0.00", "Formula"),
     (15, "Equity risk premium", 0.05, PCT, "Assumption (author), as in the Micron model"),
     (16, "Cost of equity", "=B12+B14*B15", PCT, "CAPM"),
@@ -89,16 +91,16 @@ ROWS = [
     (19, "Market capitalisation", "=B5*B6", USD, "Formula"),
     (20, "WACC", "=(B19*B16+B8*B17*(1-B18))/(B19+B8)", PCT, "Formula, market-value weights"),
     (22, "Operating assumptions", None, None, None),
-    (23, "FY2026 revenue", 26601, USD, "Q3 FY26 press release: FY26 target $26.576-26.626bn (midpoint); 9M actual 19,776"),
-    (24, "FY2026 operating margin after SBC, before acquired-intangible amortisation", 0.37, PCT,
-     "FY26 target non-GAAP op. margin ~45% less SBC ~8% of revenue; 9M GAAP 35.4% + amortisation 0.8%"),
-    (25, "SBC as % of revenue", 0.08, PCT, "TTM to Q3 FY26: SBC 2,069 / revenue 25,970 = 8.0%"),
+    (23, "FY2026 revenue", 26642, USD, "Q4 FY26 press release: FY26 revenue 26,642 (target was 26,576-26,626)"),
+    (24, "FY2026 operating margin after SBC, before acquired-intangible amortisation", 0.371, PCT,
+     "FY26 non-GAAP operating income 12,000 less SBC 2,117, on revenue 26,642. FY27 target: 45.0% non-GAAP less 8.5% SBC = 36.5%"),
+    (25, "SBC as % of revenue", 0.0795, PCT, "FY26: SBC 2,117 / revenue 26,642 = 7.9%; FY27 target ~8.5%"),
     (26, "Treat SBC as a cash cost (1 = yes, 0 = add it back)", 1, "0", "Author's choice: SBC is a real cost; buybacks spend ~$2bn a year offsetting it"),
     (27, "D&A as % of revenue", 0.01, PCT, "FY25 D&A 821 incl. 309 intangible amortisation; set equal to capex in steady state"),
     (28, "Capex as % of revenue", 0.01, PCT, "FY25 capex 179 (0.8%); 9M FY26 180 (0.9%)"),
     (29, "Working-capital inflow as % of revenue change", 0.15, PCT,
      "Deferred revenue rose 1,059 on +4,357 revenue FY23-25 (24%); haircut for other items. Reverses when revenue falls"),
-    (30, "Q4 FY2026 free cash flow as share of FY2026 FCF", 0.25, PCT, "Cash generated after 28 Aug 2026, added to net cash"),
+    (30, "Q4 FY2026 free cash flow as share of FY2026 FCF", 0.0, PCT, "Zero: FY2026 is closed and its Q4 cash is already in the year-end balance sheet"),
     (31, "FY2025 revenue", round(A.loc["FY2025", "Revenue"]), USD, "10-K FY2025"),
 ]
 for r, label, val, fmt, src in ROWS:
@@ -111,19 +113,20 @@ for r, label, val, fmt, src in ROWS:
 for r in (15, 24, 26):
     inp[f"B{r}"].fill = YELLOW
 
-SCEN = {
-    "Bull": dict(start=36, g=(0.11, 0.10, 0.07), m=(0.40, 0.42), tg=0.035,
-                 story="AI expands the market: Firefly and agents bring in new users (1bn MAU), seats are repriced upwards, "
-                       "CX/GenStudio wins enterprise content budgets. Growth holds at ~10% and margins rise."),
-    "Base": dict(start=42, g=(0.091, 0.06, 0.04), m=(0.37, 0.37), tg=0.03,
-                 story="Consensus FY27 (+9.1%), then a slow fade as Creative Cloud matures. AI adds features, not a new market; "
-                       "inference costs offset efficiency, so margins stay flat."),
-    "Erosion": dict(start=48, g=(0.07, 0.01, -0.01), m=(0.33, 0.30), tg=0.00,
-                    story="AI commoditises the low end: casual and SMB users move to free or cheaper tools (Canva, Figma, "
-                          "Google, OpenAI). Professionals stay, but price increases stop and seats slowly shrink."),
-    "Disruption": dict(start=54, g=(0.03, -0.07, -0.05), m=(0.27, 0.22), tg=-0.02,
+SCEN = {  # FY2027 growth on a 52-week basis: the 53rd week (~$520mm of revenue, ~$0.5 a share) is left out
+    "Bull": dict(start=36, g=(0.05, 0.07, 0.05), m=(0.39, 0.40), tg=0.03,
+                 story="Beats the FY27 guide and growth comes back: AI-first revenue (target >$850mm in FY27) and the "
+                       "shift towards CXO and Productivity lift growth to ~7% by FY31; Creativity stabilises."),
+    "Base": dict(start=42, g=(0.032, 0.04, 0.03), m=(0.365, 0.365), tg=0.025,
+                 story="The FY27 guide: revenue +3.2% without the 53rd week, ARR +3%, Creativity flat, Productivity high "
+                       "single digits, CXO low double digits. The mix shift lifts growth slightly, then a fade. Margin "
+                       "stays at the guided 36.5% after SBC."),
+    "Erosion": dict(start=48, g=(0.02, 0.0, -0.01), m=(0.33, 0.30), tg=0.00,
+                    story="Creativity keeps shrinking as casual and SMB users move to free or cheaper AI tools, and "
+                          "Productivity and CXO slow. Revenue flat by FY31; price increases stop."),
+    "Disruption": dict(start=54, g=(0.0, -0.06, -0.04), m=(0.27, 0.22), tg=-0.02,
                        story="Generative models replace the workflow: most image/video/document work no longer needs "
-                             "Adobe apps. Revenue falls ~30% from its peak by FY35 and keeps shrinking; margins compress "
+                             "Adobe apps. Revenue falls ~25% from FY27 by FY35 and keeps shrinking; margins compress "
                              "as fixed costs and AI compute stay."),
 }
 put(inp, "A34", "AI scenarios: revenue growth and operating margin (after SBC). Yellow = lever; years in between interpolate.",
@@ -173,29 +176,32 @@ for name, start, m in (("Rev0", 60, 0.0), ("Rev1", 64, 1.0)):
     SCEN[name] = dict(start=start)
 
 put(inp, "A69", "Scenario probabilities", bold=True)
-PROBS = dict(zip(NAMES, (0.20, 0.40, 0.25, 0.15)))
+PROBS = dict(zip(NAMES, (0.15, 0.40, 0.30, 0.15)))
 for k, name in enumerate(NAMES):
     put(inp, f"A{70 + k}", f"  {name}")
     put(inp, f"B{70 + k}", PROBS[name], BLUE, PCT, fill=YELLOW)
-put(inp, "N70", "Author's judgement; this is the most subjective input in the model", italic=True)
+put(inp, "N70", "Author's judgement; this is the most subjective input in the model. October: 20/40/25/15; "
+                "after the FY27 guide 5pp moved from Bull to Erosion", italic=True)
 put(inp, "A74", "  Check (must be 100%)")
 put(inp, "B74", "=SUM(B70:B73)", fmt=PCT)
 
 put(inp, "A76", "For reference", bold=True)
-REF = [("Consensus revenue FY2026 / FY2027", 26607, 29038, USD, "Yahoo Finance analyst estimates, 2026-10-23 (35-37 analysts)"),
-       ("Consensus non-GAAP EPS FY2026 / FY2027 ($)", 24.48, 27.51, USD2, "Same; FY26 company target $24.45-24.50"),
-       ("Analyst price target mean / low / high ($)", 272.31, 195.0, USD2, "Yahoo Finance, 32 analysts; high $373"),
-       ("Total ARR Q1 / Q3 FY2026", 26060, 27500, USD,
-        "Press releases: Q2 27,100 incl. ~480 from Semrush (closed Q2); FY26 ending ARR growth target 10.2%"),
-       ("AI-first ARR: Q2 FY26 (>$500mm, 'tripled') / Q3 growth", 500, 1.5, USD,
-        "Press releases Q2 and Q3 FY26 (Q3: 'grew more than 150% year over year')")]
+REF = [("FY2026 revenue / FY2027 target midpoint less the 53rd week", 26642, 27480, USD,
+        "Q4 FY26 press release: FY27 target 27,900-28,100, of which ~520 is the extra week. October consensus for FY27 was 29,038"),
+       ("Non-GAAP EPS FY2026 / FY2027 target midpoint ($)", 24.52, 28.10, USD2,
+        "Q4 FY26 press release: FY27 target $28.00-28.20 on ~365mm shares. October consensus was $27.51"),
+       ("Analyst price target mean / low ($)", 262.52, 140.0, USD2, "Yahoo Finance 2026-12-09, before the results; 33 analysts, high $373"),
+       ("Total ARR end FY2026 / FY2027 ending-ARR growth target", 28100, 0.03, USD,
+        "Q4 FY26 press release and script: +9.5% in FY26 vs a 10.2% target; FY27 'approximately 3%'"),
+       ("AI-first revenue FY2026 / FY2027 target ($mm)", 450, 850, USD,
+        "Q4 FY26 script: FY26 'exceeded $450 million', FY27 'exceed $850 million'. AI-first ARR is no longer published")]
 for k, (lab, a, b, fmt, src) in enumerate(REF):
     put(inp, f"A{77 + k}", f"  {lab}")
     put(inp, f"B{77 + k}", a, BLUE, fmt)
-    put(inp, f"C{77 + k}", b, BLUE, PCT if k == 4 else fmt)
+    put(inp, f"C{77 + k}", b, BLUE, PCT if k == 3 else fmt)
     put(inp, f"N{77 + k}", src, italic=True)
-put(inp, "A83", "  Leadership: CFO Dan Durn resigned June 2026 (interim CFO Steve Day); Anil Chakravarthy becomes CEO on "
-                "1 Dec 2026, Shantanu Narayen moves to executive chair; David Wadhwani (Creativity & Productivity) left Sept 2026.",
+put(inp, "A83", "  Leadership: Anil Chakravarthy CEO since 1 Dec 2026 (Shantanu Narayen executive chair); interim CFO "
+                "Steve Day since Dan Durn resigned in June 2026; David Wadhwani (Creativity & Productivity) left Sept 2026.",
     italic=True)
 
 # ---------------------------------------------------------------- Historical
@@ -382,7 +388,7 @@ def grid_cell(g, m, w):
 
 
 put(rev, "A19", "3. Value per share ($): revenue CAGR FY2027-35 (rows) x flat operating margin (columns), model WACC", bold=True)
-put(rev, "A20", "Terminal growth = the lower of the CAGR and the base-case 3%. Shaded: the price.", italic=True)
+put(rev, "A20", "Terminal growth = the lower of the CAGR and the base-case terminal growth. Shaded: the price.", italic=True)
 MARGINS = [0.22, 0.26, 0.30, 0.34, 0.37, 0.40, 0.44]
 GROWTHS = [-0.06, -0.04, -0.02, 0.0, 0.02, 0.04, 0.06, 0.08, 0.10]
 header_row(rev, 21, ["CAGR \\ margin", ""] + [""] * len(MARGINS))
@@ -441,7 +447,7 @@ sm.column_dimensions["A"].width = 50
 for c in "BCDEF":
     sm.column_dimensions[c].width = 14
 put(sm, "A1", "Adobe (ADBE): four-scenario DCF around AI disruption", bold=True)
-put(sm, "A2", "Valuation date 2026-10-23. $mm unless stated. Change blue/yellow cells in 'Inputs'; everything else recalculates.",
+put(sm, "A2", "Valuation date 2026-12-09 (cash flows from the end of FY2026). $mm unless stated. Change blue/yellow cells in 'Inputs'; everything else recalculates.",
     italic=True)
 header_row(sm, 4, ["", *NAMES, "Prob.-weighted"])
 
@@ -475,12 +481,12 @@ put(sm, "A18", "Flat margin from FY2027 needed to justify the price (base growth
 put(sm, "B18", "='Reverse DCF'!C7", GREEN, PCT, bold=True)
 put(sm, "A19", "Perpetual FCF growth the price implies", bold=True)
 put(sm, "B19", "='Reverse DCF'!C14", GREEN, PCT, bold=True)
-put(sm, "A20", "Base FY2027 revenue vs consensus")
+put(sm, "A20", "Base FY2027 revenue vs the FY27 target (52 weeks)")
 put(sm, "B20", f"=DCF!D{BLOCK['Base']['rows']['Revenue']}/Inputs!C77-1", fmt=PCT)
 put(sm, "A21", "FY2026 FCF yield after SBC (base, on market cap)")
 put(sm, "B21", f"=DCF!C{BLOCK['Base']['rows']['Free cash flow']}/Inputs!B19", fmt=PCT)
 put(sm, "A23", "Legend: blue = input, black = formula, green = link to another sheet, yellow = key assumption.", italic=True)
-put(sm, "A24", "Sources: SEC 10-K FY2025, 10-Qs and 8-Ks FY2026; Yahoo Finance 2026-10-23; TradingView 2026-10-25.", italic=True)
+put(sm, "A24", "Sources: SEC 10-K FY2025, 10-Qs and 8-Ks FY2026; Q4 FY26 press release and script (2026-12-09); Yahoo Finance 2026-12-09; peers TradingView 2026-10-25.", italic=True)
 put(sm, "A25", "Personal research, not investment advice.", italic=True)
 
 for ws in wb.worksheets:

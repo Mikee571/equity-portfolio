@@ -3,10 +3,38 @@
 Date: 2026-10-25
 Sector: Software: creative, document and marketing applications
 Current Price: $263.82 (2026-10-23 close)
-View: Cheap. The price already assumes a lot of erosion, and the business isn't showing it yet.
+View: Full price (since 2026-12-09, at $208.10, after the FY2027 guide). In October, at $263.82, it was Cheap: the price already assumed a lot of erosion, and the business wasn't showing it yet.
 Model: [`valuation/adobe/adobe_dcf.xlsx`](../../valuation/adobe)
 
 ---
+
+## 0. Update after the Q4 FY2026 results (2026-12-09)
+
+This was the test I wrote down in October, and Adobe failed it. The quarter was fine: revenue of $6.87bn and non-GAAP EPS of $6.38, both above the top of the guide, with a 44.4% non-GAAP margin. The rest wasn't.
+
+- ARR ended FY26 at $28.10bn, up 9.5% against a 10.2% target. The company blames individual customer acquisition (less traffic at the top of the funnel, weaker conversion) and more scrutiny of enterprise expansions, and expects the first to carry into FY27.
+- The FY27 revenue target is $27.90-28.10bn. FY27 has a 53rd week worth about $520mm, so on a normal year that is about $27.5bn, +3.2%. Ending ARR is guided to grow about 3%, Creativity to be flat, Productivity to grow high single digits and CXO low double digits. October consensus was $29.0bn.
+- EPS goes the other way: $28.00-28.20 non-GAAP, above the $27.51 consensus, because the margin holds at 45% and the share count falls to about 365mm.
+- AI-first ARR is no longer published. They now give AI-first revenue: over $450mm in FY26 and over $850mm targeted for FY27, still under 3% of revenue. There is no organic ARR figure without Semrush, and they say ARR will only be updated once a year from now on.
+
+My position rules said to exit if FY27 guidance pointed to growth below 7% or organic ARR growth fell below 6%. Both have happened, so by my own October rules the thesis is broken.
+
+I rebuilt the model on the new numbers: FY26 actuals, the year-end balance sheet, the 9 December close of $208.10 (before the results; $196.88 after hours) and new scenarios anchored on the FY27 guide. The 53rd week is left out of FY27 growth; it is worth about $0.5 a share.
+
+| | Bull | Base | Erosion | Disruption |
+|---|---|---|---|---|
+| FY27 growth (52 weeks) | 5% | 3.2% | 2% | 0% |
+| Revenue CAGR FY26–35 | 5.9% | 3.5% | 0.3% | −3.8% |
+| Margin FY35 (after SBC) | 40% | 36.5% | 30% | 22% |
+| Value per share | $371 | $280 | $174 | $104 |
+| vs $208.10 | +78% | +35% | −16% | −50% |
+| Probability | 15% | 40% | 30% | 15% |
+
+The base case falls from $357 to $280, 22%. The price had already fallen 21% from $263.82 before the results, so the gap barely moved. With the probabilities shifted 5 points from bull to erosion the weighted value is $236, 13% above the close and 20% above the after-hours price. With the October weights it would be $246.
+
+The reverse DCF says the same thing in another way. On the new base revenue path the price still needs a flat margin of 27.0% after SBC, exactly as in October, against 36.5% guided for FY27. As a perpetuity, the price now implies FCF that never grows (0.0% a year at a 10.8% WACC), down from 2.3% in October.
+
+So the numbers still say the price assumes more damage than the guide shows. But the new base case only works if the margin holds at 36.5% and growth recovers from 3% to 4% through mix, and that is the same kind of bet that just failed on ARR. So I've changed the view from Cheap to Full price. The weighted value is still 13% above the close, but that gap rests on a base case I can no longer check against my own rules: the thesis broke on the measures I chose in October, and Adobe has stopped publishing the organic ARR and AI-first ARR I was going to watch. Calling it cheap again would need the base case to show up in the numbers first, a margin that holds at 36.5% and growth that picks up from 3%, not just a lower price. The sections below are the October pitch as written.
 
 *Why I looked at it: Adobe came out of a relative-value check of my screener. Against 45 software companies it has the 11th-percentile P/E and the 96th-percentile FCF yield, with ROIC in the top 7%. It is down 25% in a year while the median software stock is flat.*
 

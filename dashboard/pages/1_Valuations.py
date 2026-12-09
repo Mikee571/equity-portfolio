@@ -163,9 +163,11 @@ with tab_jpm:
 with tab_adbe:
     ai = models.AdobeInputs()
     st.markdown(
-        "**The question:** Adobe trades at ~15x earnings with a top-decile return on capital. That only makes sense if "
-        "the market thinks generative AI will erode its products. Four scenarios, from AI as a tailwind to real "
-        "disruption, ask how much erosion is already in the price. **My view: cheap.** Full pitch: "
+        "**The question:** Adobe trades at ~7x its FY2027 non-GAAP EPS target with a top-decile return on capital. "
+        "That only makes sense if the market thinks generative AI will erode its products. Four scenarios, from AI as "
+        "a tailwind to real disruption, ask how much erosion is already in the price. Revised on 9 December 2026 after "
+        "the FY2027 guide (revenue +3% without the 53rd week, ARR +3%). **My view: full price** since the guide (cheap in "
+        "October at $264). Full pitch: "
         "`equity-research/pitches/ADBE_pitch.md`; Excel model: `valuation/adobe/`."
     )
     left, right = st.columns([1, 2.2])
@@ -176,7 +178,7 @@ with tab_adbe:
         custom_m = st.slider("Your case: operating margin from FY2030 (%)", 15, 45, 35, 1, key="adbe_m") / 100
         custom_tg = st.slider("Your case: terminal growth (%)", -2.0, 4.0, 2.5, 0.25, key="adbe_tg") / 100
     p = replace(ai, wacc_override=wacc, sbc_is_cash=sbc_cash)
-    probs = {"Bull": 0.20, "Base": 0.40, "Erosion": 0.25, "Disruption": 0.15}
+    probs = models.ADOBE_PROBS
     vals = {n: models.adobe_value(s["g"], s["m"], s["tg"], p) for n, s in models.ADOBE_SCENARIOS.items()}
     custom = models.adobe_value((custom_g,) * 3, (custom_m,) * 2, custom_tg, p)
     weighted = sum(vals[n] * probs[n] for n in vals)
@@ -205,7 +207,7 @@ with tab_adbe:
             color=alt.Color("scenario:N", scale=scenario_scale(dom), sort=dom, title=None),
             tooltip=["scenario", "year", alt.Tooltip("revenue:Q", format=",.1f", title="Revenue $bn")])
         st.altair_chart(style(chart.properties(title="Revenue: history and scenarios")), width="stretch")
-        st.caption("FY2026 is the company's guidance midpoint. Turning off the SBC switch raises every value by "
+        st.caption("FY2026 is actual ($26.6bn); FY2027 leaves out the 53rd week (~$0.5bn). Turning off the SBC switch raises every value by "
                    "25-40%, which is why it's visible here.")
 
 # ---------------------------------------------------------------- Deckers

@@ -221,34 +221,35 @@ def jpm_implied_rote(p: JpmInputs = JpmInputs()):
 
 # ------------------------------------------------------------------ Adobe ($mm)
 
-ADOBE_SCENARIOS = {  # growth FY27/FY31/FY35, margin FY30/FY35 (after SBC), terminal growth
-    "Bull": dict(g=(0.11, 0.10, 0.07), m=(0.40, 0.42), tg=0.035),
-    "Base": dict(g=(0.091, 0.06, 0.04), m=(0.37, 0.37), tg=0.03),
-    "Erosion": dict(g=(0.07, 0.01, -0.01), m=(0.33, 0.30), tg=0.00),
-    "Disruption": dict(g=(0.03, -0.07, -0.05), m=(0.27, 0.22), tg=-0.02),
+ADOBE_SCENARIOS = {  # growth FY27/FY31/FY35, margin FY30/FY35 (after SBC), terminal growth. Revised 2026-12-09 (FY27 guide)
+    "Bull": dict(g=(0.05, 0.07, 0.05), m=(0.39, 0.40), tg=0.03),
+    "Base": dict(g=(0.032, 0.04, 0.03), m=(0.365, 0.365), tg=0.025),
+    "Erosion": dict(g=(0.02, 0.0, -0.01), m=(0.33, 0.30), tg=0.00),
+    "Disruption": dict(g=(0.0, -0.06, -0.04), m=(0.27, 0.22), tg=-0.02),
 }
+ADOBE_PROBS = {"Bull": 0.15, "Base": 0.40, "Erosion": 0.30, "Disruption": 0.15}
 
 
 @dataclass
 class AdobeInputs:
-    price: float = 263.82
-    shares: float = 389.2
-    cash: float = 5639
-    debt: float = 6363
-    rf: float = 0.0499
-    raw_beta: float = 1.415
+    price: float = 208.10
+    shares: float = 388.0
+    cash: float = 5947
+    debt: float = 6092
+    rf: float = 0.0494
+    raw_beta: float = 1.394
     erp: float = 0.05
     kd: float = 0.055
     tax: float = 0.21
-    rev0: float = 26601
+    rev0: float = 26642
     rev_prev: float = 23769
-    margin0: float = 0.37
-    sbc: float = 0.08
+    margin0: float = 0.371
+    sbc: float = 0.0795
     sbc_is_cash: bool = True
     da: float = 0.01
     capex: float = 0.01
     nwc: float = 0.15
-    q4_share: float = 0.25
+    q4_share: float = 0.0
     wacc_override: float = None
 
     @property
