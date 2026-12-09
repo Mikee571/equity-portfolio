@@ -89,6 +89,8 @@ The pattern across all of them: published edges fade, what still works reduces r
 4. Report confidence intervals and subperiods, not just the headline number.
 5. If it fails, archive it with the evidence instead of tweaking it until it passes.
 
+In December 2026 I checked my own testing against these rules ([backtest review](research/backtest-review)). The hold-outs I opened could hardly have confirmed anything (13–17% power), only one positive result survives a correction across all 50 contrasts, and with realistic costs for a small euro account the screener's top 10 trails its universe. So now I compute a hold-out's power before splitting a sample, and confirm in untouched markets or on data going forward.
+
 ## Running the code
 
 Python 3.11+.
