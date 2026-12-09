@@ -76,8 +76,8 @@ Equity factors:
 |---|---|---|---|
 | Global factors (Jensen, Kelly and Pedersen data) | All JKP factors, US and world ex-US, to Dec 2025 | In the US the premium dies after publication (0.07%/month, t 1.0); outside it survives (0.24%/month, t 4.7). Long-only, the most profitable third ex-US gives +1.2%/yr, t 3.7. But UCITS quality ETFs against a global ETF give +0.65%/yr, t 0.7 | On paper yes; with ETFs I can buy, no |
 | Eurozone momentum | 929 eurozone stocks 2004–26 and UCITS momentum ETFs | Top 20% over the universe +0.21%/month, t 1.2; the ETFs t 0.96 and 0.18. In the JKP data the gross long-short does work in Germany, Italy and Spain | No |
-| Fama-MacBeth of gross profitability with controls | The screener's point-in-time panel, US >$1B, 2012–23 | GP/A +0.055%/month per standard deviation, t 0.71; CFO/A the same. Only one-month reversal is significant | No |
-| Screener exclusions: low cash conversion (CFO / net income < 0.8) or peak-cycle earnings | The screener's point-in-time backtest, 2012–23 | Cash conversion −0.55%/yr, t −1.13; peak cycle t 0.14 and −1.09 depending on the version | No; both stay as warnings in the screener |
+| Fama-MacBeth of gross profitability with controls | The screener's point-in-time panel, US >$1B, 2012–23 | GP/A +0.054%/month per standard deviation, t 0.70; CFO/A the same. Only one-month reversal is significant | No |
+| Screener exclusions: low cash conversion (CFO / net income < 0.8) or peak-cycle earnings | The screener's point-in-time backtest, 2012–23 | Cash conversion −0.49%/yr, t −0.99; peak cycle t 0.09 and −1.03 depending on the version (re-run 9 Dec with corrected market caps) | No; both stay as warnings in the screener |
 
 Earnings and other events:
 
