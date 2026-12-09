@@ -244,3 +244,22 @@ def test_no_roe_alternative_sums_to_one():
     w = weights.ALTERNATIVES['no_roe']
     assert w.sum() == pytest.approx(1.0)
     assert w[weights.FACTORS.index('roe')] == 0
+
+
+def test_mcap_shares_rejects_lone_cover_scale_error():
+    """Vivint Solar 2020: a confirmed history, then a cover count 1,000x off with no diluted count."""
+    snaps = pd.DataFrame({
+        'cik': 1, 'known': pd.to_datetime(['2020-03-10', '2020-05-07', '2020-08-05']),
+        'period_end': pd.to_datetime(['2019-12-31', '2020-03-31', '2020-06-30']),
+        'cover_shares': [1.24e8, 1.25e8, 1.254e11], 'diluted_shares': [1.22e8, float('nan'), float('nan')]})
+    out = panel.with_mcap_shares(snaps)
+    assert out['mcap_shares'].iloc[-1] == 1.25e8
+
+
+def test_mcap_shares_ignores_impossible_counts():
+    snaps = pd.DataFrame({
+        'cik': 1, 'known': pd.to_datetime(['2020-02-01', '2020-05-01']),
+        'period_end': pd.to_datetime(['2019-12-31', '2020-03-31']),
+        'cover_shares': [float('nan'), float('nan')], 'diluted_shares': [5.9e12, 5.85e6]})
+    out = panel.with_mcap_shares(snaps)
+    assert np.isnan(out['mcap_shares'].iloc[0]) and out['mcap_shares'].iloc[1] == 5.85e6

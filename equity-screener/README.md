@@ -312,10 +312,12 @@ What this says:
 
 - **The filters alone did not add value.** Passing the five thresholds did
   not beat the universe the survivors came from: −0.6% a year.
-- **The top 10 did better, but not reliably.** It beat the universe by 2.7%
+- **The top 10 did better, but not reliably, and less than it looks.** With survivors only it beat the universe by 2.7%
   a year, but with a 13% tracking error that is only one standard error. It
   cannot be told apart from luck, and it was negative in 2017–21. The
   score's IC among survivors (0.012, t = 1.2) tells the same story.
+  Adding delisted companies for 2016–26 takes it to −0.7% a year over
+  those months, against +1.9% with survivors (see *Limitations*).
 - **Two factors carried information across the universe: ROE and FCF
   yield.** P/E carried little and PEG none. Low debt went the wrong way:
   more leveraged companies did better over 2012–26.
@@ -392,10 +394,17 @@ Two more findings:
 - **Survivorship.** Only companies listed today have prices. Of the
   companies whose 2012 filings showed a public float above $1B, 58% are
   still listed today; the share is 78% for 2020 and 90% for 2024. The rest
-  were acquired, went private or failed. Screen and universe share this
-  bias, so it partly cancels in the excess return, but its sign cannot be
-  determined from this data. The sub-period from December 2021 is the least
-  affected.
+  were acquired, went private or failed. I measured the bias for 2016–26
+  (December 2026, pre-registered) by adding 674 delisted companies and 62
+  that fell below $50M, with prices from Alpaca. The equal-weighted universe
+  loses 0.9 points a year (t −3.4). The top 10's excess over the universe
+  goes from +1.9% a year to −0.7% over the same months: it does not cancel,
+  it works against the screen. Only one of its picks delisted while held;
+  the difference comes from which names fill the slots. In the survivor
+  version the names that only appear there returned 2.9% a month, those
+  that only appear in the full version 0.6%. Knowing a company is still
+  listed today is a selection towards the ones that did well. 2012–15 can't
+  be corrected (no delisted prices), so the +2.7% above is an upper bound.
 - **US only.** Europe has no free point-in-time source with comparable
   coverage.
 - **Simplifications.** Rebalancing is monthly, not weekly. There are no
@@ -547,7 +556,7 @@ python -m pytest tests/ -v
 - The screener itself is unchanged.
 - Weight study (`python -m src.backtest.weights`): the weights stay unchanged.
 - Quality factor study (`python -m src.backtest.quality`): adds gross profit, revenue, cost of revenue and total assets to the SEC extraction, dated separately so the screener backtest is unchanged.
-- Tests: 104.
+- Tests: 106.
 
 **v0.7 (2026-10)**
 - Data validation and quarantine (`src/validation.py`). Sanity bounds now

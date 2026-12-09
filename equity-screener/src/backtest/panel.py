@@ -43,6 +43,13 @@ def debt_total(snap: pd.DataFrame, variant: str = DEBT_VARIANT) -> pd.Series:
 
 AGREE = 3.0     # two counts this close agree
 JUMP = 10.0     # a count this far from a confirmed previous one is suspect
+MAX_SHARES = 5e10   # no US company has had this many shares (NVDA ~2.4e10 after its 2024 split)
+
+
+def _scale_error(a: float, b: float) -> bool:
+    """a is b tagged in thousands or millions (or the other way round)."""
+    r = abs(np.log10(a / b))
+    return abs(r - 3) < 0.15 or abs(r - 6) < 0.15
 
 
 def _far(a: float, b: float, k: float) -> bool:
@@ -69,6 +76,9 @@ def with_mcap_shares(snapshots: pd.DataFrame) -> pd.DataFrame:
                       -> c (real jumps happen: reverse mergers, IPOs)
         otherwise (confirmed p, c far from it, d present)
                       -> d if it agrees with p, else p carried
+    A cover count with no diluted count to check it, exactly 1e3 or 1e6 times
+    a confirmed p, is a scale error (p carried; Vivint Solar 2020). A count
+    above MAX_SHARES is never used (the previous one is carried, if any).
     """
     s = snapshots.sort_values(['cik', 'known', 'period_end'])
     out = np.full(len(s), np.nan)
@@ -82,10 +92,14 @@ def with_mcap_shares(snapshots: pd.DataFrame) -> pd.DataFrame:
         trust = np.isnan(last) or not confirmed
         if not has_c:
             v = d if has_d and (trust or not _far(d, last, JUMP)) else (last if has_d else np.nan)
+        elif not has_d and not trust and _scale_error(c, last):
+            v = last                         # cover alone, a thousand or a million times off
         elif (has_d and not _far(c, d, AGREE)) or trust or not _far(c, last, JUMP) or not has_d:
             v = c
         else:
             v = d if not _far(d, last, AGREE) else last
+        if v > MAX_SHARES:                   # impossible count: a scale error
+            v = last
         out[i] = v
         if has_c and v == c and ((has_d and not _far(c, d, AGREE))
                                  or (last_cover > 0 and not _far(c, last_cover, AGREE))):

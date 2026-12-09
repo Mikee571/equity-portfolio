@@ -63,5 +63,6 @@ if len(view):
         st.caption(f"Data warnings: {row.data_warnings}. PEG_BASE_EFFECT means EPS growth comes off a depressed "
                    f"base, so the PEG is scored as neutral.")
 
-st.warning("What the backtest says: from 2012 to 2026 the top 10 beat its universe by 2.7% a year, but with t ≈ 0.8. "
+st.warning("What the backtest says: from 2012 to 2026 the top 10 beat its universe by 2.7% a year, but with t ≈ 0.8, and only with companies still listed today. "
+           "Adding delisted companies for 2016-26 turns +1.9% into -0.7% a year. "
            "That isn't proven skill. I use the screen to generate ideas, not as a buy list.")
