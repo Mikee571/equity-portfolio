@@ -6,14 +6,14 @@
 
 | | Excess over the universe | t | Tracking error |
 |---|---|---|---|
-| Universe without the bottom quintile | +0.43%/yr | 0.77 | 1.8% |
-| The bottom quintile on its own | −1.92%/yr | −0.86 | 7.2% |
-| Screener top 10 with the filter | +3.63%/yr | 1.00 | 12.3% |
-| Screener top 10 without the filter | +3.66%/yr | 1.02 | 11.8% |
+| Universe without the bottom quintile | +0.44%/yr | 0.80 | 1.8% |
+| The bottom quintile on its own | −1.96%/yr | −0.89 | 7.2% |
+| Screener top 10 with the filter | +2.94%/yr | 0.82 | 12.2% |
+| Screener top 10 without the filter | +2.85%/yr | 0.79 | 11.8% |
 
 Neither development condition is met: I asked for t > 2 on the improvement and t < −2 on the bottom quintile. The direction is the expected one (the bottom quintile returns 9.9% a year against 13.0% for the universe), but the noise is bigger than the effect. Almost all of it comes from 2020–23. In 2012–16 and 2016–20 the difference is practically zero.
 
-In the screener the filter changes nothing (−0.03% a year). The top 10 almost never includes companies from the bottom cash-profitability quintile, because ROE and the other factors already keep them out.
+In the screener the filter changes nothing (+0.09% a year). The top 10 almost never includes companies from the bottom cash-profitability quintile, because ROE and the other factors already keep them out.
 
 ## What I do with it
 
@@ -23,4 +23,4 @@ This fits the OSAP scan: the profitability family has t-stats of 2 to 2.7 in CRS
 
 `python run_filter.py` reproduces development. `run_filter.py --holdout` is written but I haven't run it.
 
-9 December 2026: re-run after fixing a market-cap bug in the screener panel (see [osap-check](../osap-check)). Practically the same: universe without the bottom quintile +0.44%/yr (t 0.80), bottom quintile −1.96% (t −0.89). Still fails; hold-out still closed. `monthly_dev.csv` is the new run.
+9 December 2026: the table is the re-run after fixing a market-cap bug in the screener panel (see [osap-check](../osap-check)). The original run gave +0.43%/yr (t 0.77) without the bottom quintile and −1.92% (t −0.86) for the quintile itself. The screener rows moved more (+3.6% to +2.9%) because the bug had also changed some of the top 10's picks. Still fails, and the hold-out is still closed. `monthly_dev.csv` is the new run.
