@@ -207,7 +207,7 @@ with tab_adbe:
             color=alt.Color("scenario:N", scale=scenario_scale(dom), sort=dom, title=None),
             tooltip=["scenario", "year", alt.Tooltip("revenue:Q", format=",.1f", title="Revenue $bn")])
         st.altair_chart(style(chart.properties(title="Revenue: history and scenarios")), width="stretch")
-        st.caption("FY2026 is actual ($26.6bn); FY2027 leaves out the 53rd week (~$0.5bn). Turning off the SBC switch raises every value by "
+        st.caption("FY2026 is actual (\\$26.6bn); FY2027 leaves out the 53rd week (~\\$0.5bn). Turning off the SBC switch raises every value by "
                    "25-40%, which is why it's visible here.")
 
 # ---------------------------------------------------------------- Deckers
