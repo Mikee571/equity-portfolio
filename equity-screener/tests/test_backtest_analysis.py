@@ -94,6 +94,103 @@ def test_tradingview_columns_definitions():
     assert b['market_cap_basic'] == 500                           # falls back to diluted shares
 
 
+def test_mcap_shares_checks_against_company_history():
+    t = pd.Timestamp
+    snaps = pd.DataFrame({
+        'cik': [1] * 5 + [2] * 3,
+        'known': [t('2012-01-01'), t('2012-04-01'), t('2012-07-01'), t('2012-10-01'), t('2013-01-01'),
+                  t('2012-01-01'), t('2012-04-01'), t('2012-07-01')],
+        'period_end': [t('2011-12-31'), t('2012-03-31'), t('2012-06-30'), t('2012-09-30'), t('2012-12-31'),
+                       t('2011-12-31'), t('2012-03-31'), t('2012-06-30')],
+        # cik 1: AMD-like cover x1e6 in one filing, then a filing with neither usable
+        'cover_shares': [7.0e8, 7.0e14, 7.1e8, 7.1e14, np.nan,
+                         # cik 2: diluted average tagged in thousands; cover is right
+                         5.0e8, 5.1e8, 5.0e6],
+        'diluted_shares': [7.0e8, 7.0e8, 7.1e8, 7.1e11, 7.2e8,
+                           5.0e5, 5.1e5, 5.0e5],
+    })
+    s = panel.with_mcap_shares(snaps)['mcap_shares'].to_numpy()
+    assert s[0] == 7.0e8
+    assert s[1] == 7.0e8          # cover x1e6 jumps from history; diluted agrees with history
+    assert s[2] == 7.1e8
+    assert s[3] == 7.1e8          # both wrong: previous count carried
+    assert s[4] == 7.2e8          # no cover: diluted
+    assert s[5] == 5.0e8          # first filing, sources disagree: cover
+    assert s[6] == 5.1e8          # cover consistent with history, diluted in thousands ignored
+    assert s[7] == 5.1e8          # cover /100 and diluted off: carried
+
+
+def test_mcap_shares_recovers_from_a_bad_start():
+    t = pd.Timestamp
+    snaps = pd.DataFrame({
+        'cik': [3, 3, 3],
+        'known': [t('2020-01-01'), t('2020-04-01'), t('2020-07-01')],
+        'period_end': [t('2019-12-31'), t('2020-03-31'), t('2020-06-30')],
+        # no cover at first, diluted in thousands; then the cover is filed twice
+        'cover_shares': [np.nan, 2.7e8, 2.7e8],
+        'diluted_shares': [2.9e5, 2.9e5, 2.9e5],
+    })
+    s = panel.with_mcap_shares(snaps)['mcap_shares'].to_numpy()
+    assert s[0] == 2.9e5          # nothing better to go on
+    assert s[1] == 2.7e8          # history never confirmed by a cover: no veto
+    assert s[2] == 2.7e8
+
+
+def test_mcap_shares_ignores_repeated_wrong_cover_after_confirmed_history():
+    t = pd.Timestamp
+    snaps = pd.DataFrame({
+        'cik': [4, 4, 4, 4],
+        'known': [t('2024-04-22'), t('2024-07-18'), t('2024-10-21'), t('2025-07-24')],
+        'period_end': [t('2024-03-31'), t('2024-06-30'), t('2024-09-30'), t('2025-06-30')],
+        # Hexcel-like: two filings in a row with the cover x1e6
+        'cover_shares': [8.31e7, 8.17e13, 8.10e13, 7.96e7],
+        'diluted_shares': [8.48e7, 8.40e7, 8.33e7, 8.01e7],
+    })
+    s = panel.with_mcap_shares(snaps)['mcap_shares'].to_numpy()
+    assert list(s) == [8.31e7, 8.40e7, 8.33e7, 7.96e7]
+
+
+def test_mcap_shares_accepts_a_real_jump_without_diluted_count():
+    t = pd.Timestamp
+    snaps = pd.DataFrame({
+        'cik': [5, 5, 5],
+        'known': [t('2024-04-25'), t('2026-03-12'), t('2026-05-13')],
+        'period_end': [t('2024-03-31'), t('2025-12-31'), t('2026-03-31')],
+        # ORKA-like reverse merger: x40 in shares and no diluted count to check against
+        'cover_shares': [1.209e6, 4.95e7, 6.03e7],
+        'diluted_shares': [1.209e6, np.nan, np.nan],
+    })
+    s = panel.with_mcap_shares(snaps)['mcap_shares'].to_numpy()
+    assert list(s) == [1.209e6, 4.95e7, 6.03e7]
+
+
+def test_mcap_shares_diluted_only_filing_is_checked_against_confirmed_history():
+    t = pd.Timestamp
+    snaps = pd.DataFrame({
+        'cik': [6, 6, 6, 6],
+        'known': [t('2023-03-07'), t('2023-05-02'), t('2023-11-01'), t('2024-05-01')],
+        'period_end': [t('2022-12-31'), t('2023-03-31'), t('2023-09-29'), t('2024-03-29')],
+        # ESAB-like: diluted count x1000 in filings without a cover count
+        'cover_shares': [6.02e7, np.nan, np.nan, 6.04e7],
+        'diluted_shares': [6.01e7, 6.015e10, 6.015e10, 6.12e7],
+    })
+    s = panel.with_mcap_shares(snaps)['mcap_shares'].to_numpy()
+    assert list(s) == [6.02e7, 6.02e7, 6.02e7, 6.04e7]
+
+
+def test_mcap_shares_absurd_first_cover_does_not_stick():
+    t = pd.Timestamp
+    snaps = pd.DataFrame({
+        'cik': [7, 7, 7],
+        'known': [t('2011-02-23'), t('2011-02-24'), t('2011-05-05')],
+        'period_end': [t('2010-06-30'), t('2010-09-30'), t('2011-03-31')],
+        'cover_shares': [9.0, 6.18e7, np.nan],           # NUS-like first cover of 9 shares
+        'diluted_shares': [6.56e7, 6.51e7, 6.38e7],
+    })
+    s = panel.with_mcap_shares(snaps)['mcap_shares'].to_numpy()
+    assert list(s) == [9.0, 6.18e7, 6.38e7]
+
+
 def test_eps_falls_back_to_net_income_per_diluted_share():
     snap = pd.DataFrame({
         'eps': [np.nan], 'eps_prev': [np.nan], 'ni': [200.0], 'ni_prev': [100.0],

@@ -19,7 +19,7 @@ From the end of October every test has a pre-registration written before running
 | [ML direction predictor](strategy-lab/archive/ml_predictor_lessons.md) | 4 assets, 2018–24 | AUC 0.43–0.52; worse than buy and hold on all 4 | No (archived) |
 | [Cointegrated pairs](strategy-lab/stat_arb) | 37 pairs, walk-forward 2012–26 | −1.9%/yr; Kalman and OU don't fix it | No (archived) |
 | [EMA cross, MACD](strategy-lab/archive) | 6 assets, 2006–26 | Not better than random timing on any | No |
-| [Five-factor screener (top 10)](equity-screener) | US point-in-time, 2012–26 | +3.2%/yr over its universe, t 1.0 | Not proven |
+| [Five-factor screener (top 10)](equity-screener) | US point-in-time, 2012–26 | +2.6%/yr over its universe, t 0.78 (+3.2% before a market-cap bug fix in Dec 2026) | Not proven |
 | Quality factor | US, 2012–26 | +0.3–0.6%/yr, t 0.2–0.3 (but +4%, t 2.0, in CRSP data; see [OSAP check](research/osap-check)) | No |
 | [Commodity trend following](strategy-lab/trend_following) | ETFs, 2006–26 | Sharpe +0.18–0.23 with CI touching zero; drawdown −73% → −35% | Almost |
 | [Sector TAA by Fed regime](strategy-lab/taa_sectorial) | 2000–26 | +2.3%/yr, t 1.98, mostly 2000 and 2020 | No |

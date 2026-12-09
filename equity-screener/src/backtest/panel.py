@@ -18,7 +18,7 @@ Definitions (TradingView's, as far as XBRL allows; see calibrate()):
     debt_to_equity           total debt / equity, total debt per DEBT_VARIANT
     free_cash_flow_ttm       operating cash flow TTM - capex TTM
     market_cap_basic         close x shares outstanding (cover page, else
-                             diluted weighted average)
+                             diluted weighted average; see market_cap_shares)
 """
 
 import numpy as np
@@ -41,6 +41,69 @@ def debt_total(snap: pd.DataFrame, variant: str = DEBT_VARIANT) -> pd.Series:
     return snap['debt'] + (snap['oplease'] if variant == 'debt_oplease' else 0)
 
 
+AGREE = 3.0     # two counts this close agree
+JUMP = 10.0     # a count this far from a confirmed previous one is suspect
+
+
+def _far(a: float, b: float, k: float) -> bool:
+    return not (b / k <= a <= b * k)
+
+
+def with_mcap_shares(snapshots: pd.DataFrame) -> pd.DataFrame:
+    """
+    Adds `mcap_shares`, the share count for market cap, checked against the
+    company's own history in filing order (point in time: only earlier
+    snapshots are used).
+
+    The cover page count (dei) is the default. Some filings tag it at the
+    wrong scale (AMD 7e14 in 2012, CLX 1.3e14 in 2013, NUS 594,017 in 2012),
+    and some tag the diluted weighted average in thousands, so neither can be
+    trusted against the other alone. The history only gets a vote once it is
+    confirmed: a cover count that agreed (within AGREE x) with the diluted
+    count of the same filing or with the previous cover count. Per snapshot,
+    with c = cover, d = diluted and p = the count accepted before:
+        no c          -> d, unless p is confirmed and d is JUMP x away from it
+                         (then p is carried)
+        c agrees with d, p is missing or unconfirmed, c is within JUMP x of p,
+        or there is no d to check against
+                      -> c (real jumps happen: reverse mergers, IPOs)
+        otherwise (confirmed p, c far from it, d present)
+                      -> d if it agrees with p, else p carried
+    """
+    s = snapshots.sort_values(['cik', 'known', 'period_end'])
+    out = np.full(len(s), np.nan)
+    cik, cover, dil = s['cik'].to_numpy(), s['cover_shares'].to_numpy(float), s['diluted_shares'].to_numpy(float)
+    prev, last, last_cover, confirmed = None, np.nan, np.nan, False
+    for i in range(len(s)):
+        if cik[i] != prev:
+            prev, last, last_cover, confirmed = cik[i], np.nan, np.nan, False
+        c, d = cover[i], dil[i]
+        has_c, has_d = c > 0, d > 0          # False for NaN and for zero or negative tags
+        trust = np.isnan(last) or not confirmed
+        if not has_c:
+            v = d if has_d and (trust or not _far(d, last, JUMP)) else (last if has_d else np.nan)
+        elif (has_d and not _far(c, d, AGREE)) or trust or not _far(c, last, JUMP) or not has_d:
+            v = c
+        else:
+            v = d if not _far(d, last, AGREE) else last
+        out[i] = v
+        if has_c and v == c and ((has_d and not _far(c, d, AGREE))
+                                 or (last_cover > 0 and not _far(c, last_cover, AGREE))):
+            confirmed = True
+        if not np.isnan(v):
+            last = v
+        if has_c:
+            last_cover = c
+    return snapshots.assign(mcap_shares=pd.Series(out, index=s.index).reindex(snapshots.index))
+
+
+def market_cap_shares(snap: pd.DataFrame) -> pd.Series:
+    """`mcap_shares` (with_mcap_shares) when present, else cover page count, else diluted average."""
+    if 'mcap_shares' in snap:
+        return snap['mcap_shares']
+    return snap['cover_shares'].fillna(snap['diluted_shares'])
+
+
 def tradingview_columns(snap: pd.DataFrame, close: pd.Series,
                         debt_variant: str = DEBT_VARIANT) -> pd.DataFrame:
     """
@@ -57,7 +120,7 @@ def tradingview_columns(snap: pd.DataFrame, close: pd.Series,
     growth = ((eps / eps_prev - 1) * 100).where(eps_prev > 0)
     peg = (pe / growth).where(growth > 0)
     avg_equity = (snap['equity'] + snap['equity_prev'].fillna(snap['equity'])) / 2
-    shares = snap['cover_shares'].fillna(snap['diluted_shares'])
+    shares = market_cap_shares(snap)
     return pd.DataFrame({
         'close': close,
         'market_cap_basic': close * shares,
@@ -67,6 +130,7 @@ def tradingview_columns(snap: pd.DataFrame, close: pd.Series,
         'price_earnings_growth_ttm': peg,
         'free_cash_flow_ttm': snap['cfo'] - snap['capex'],
         'net_income_ttm': snap['ni'],
+        'cash_f_operating_activities_ttm': snap['cfo'],
         'total_equity_fq': snap['equity_total'],
         'earnings_per_share_diluted_yoy_growth_ttm': growth,
         'period_end': snap['period_end'],
@@ -78,6 +142,8 @@ def tradingview_columns(snap: pd.DataFrame, close: pd.Series,
 def cross_section(snapshots: pd.DataFrame, date, close_by_cik: pd.Series,
                   universe: pd.DataFrame, debt_variant: str = DEBT_VARIANT) -> pd.DataFrame:
     """One date's cross-section: identity columns + screener inputs, one row per company."""
+    if 'mcap_shares' not in snapshots:
+        snapshots = with_mcap_shares(snapshots)
     snap = fundamentals.as_of(snapshots, date)
     cols = tradingview_columns(snap, close_by_cik, debt_variant)
     ident = universe[ID_COLS].set_index('cik')
@@ -98,7 +164,7 @@ def calibrate(snapshots: pd.DataFrame, universe: pd.DataFrame, close_by_cik: pd.
     tv = universe.set_index('cik')
     rows = []
     for variant in DEBT_VARIANTS:
-        rec = tradingview_columns(fundamentals.as_of(snapshots, date), close_by_cik, variant)
+        rec = tradingview_columns(fundamentals.as_of(with_mcap_shares(snapshots), date), close_by_cik, variant)
         both = rec.join(tv, how='inner', rsuffix='_tv')
         checks = {
             'market_cap_basic': lambda x: x > config.MARKET_CAP_MIN,

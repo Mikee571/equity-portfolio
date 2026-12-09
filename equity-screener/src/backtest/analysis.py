@@ -41,6 +41,7 @@ def month_ends(daily_index: pd.DatetimeIndex, start: str = START) -> pd.Datetime
 def build_panel(snapshots, close_m, universe, dates) -> pd.DataFrame:
     """Stacked monthly cross-sections (panel.cross_section) with a `date` column."""
     frames = []
+    snapshots = panel.with_mcap_shares(snapshots)
     for d in dates:
         cs = panel.cross_section(snapshots, d, close_m.loc[d], universe)
         frames.append(cs.assign(date=d))

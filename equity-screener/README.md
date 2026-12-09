@@ -261,13 +261,24 @@ rebalance, equal weights, net of 10 bp per side.
 
 | Portfolio | CAGR | Volatility | Sharpe (rf = 0) | Max drawdown | Excess vs universe | t-stat |
 |---|---|---|---|---|---|---|
-| Top 10 by score | 15.7% | 21.5% | 0.79 | −35% | +3.2% / yr | 0.99 |
-| All ranked survivors (~74) | 12.5% | 17.7% | 0.76 | −30% | −0.4% / yr | −0.22 |
+| Top 10 by score | 14.9% | 21.8% | 0.75 | −37% | +2.6% / yr | 0.78 |
+| All ranked survivors (~74) | 12.3% | 17.7% | 0.75 | −30% | −0.5% / yr | −0.28 |
 | Universe, equal-weighted (~970) | 12.9% | 17.2% | 0.80 | −29% | — | — |
 | SPY (reference) | 14.7% | 13.9% | 1.06 | −24% | +1.1% / yr | 0.58 |
 
+Correction, 9 December 2026: the panel's market caps had a bug. Some
+filings tag the cover-page or diluted share count at the wrong scale (AMD at
+2.4e15 $ in 2012; ConocoPhillips negative or 90 M$ in 2012–14, so it was
+left out of the universe). `panel.with_mcap_shares` now checks each count
+against the company's own confirmed history, point in time. All the tables
+in this section are from the rebuilt panel. 20 of 1,770 top-10 picks
+changed (COP enters for 15 months of 2019–20 and did badly), and the top
+10's excess over the universe fell from +3.2% / yr (t = 0.99) to +2.6%
+(t = 0.78). The universe-wide ICs barely moved; the survivor ICs dropped a
+little (the score's t from 1.5 to 1.2).
+
 The top 10's excess return over the universe changes sign by sub-period:
-+5.2% a year in 2012–16, −1.8% in 2017–21, and +6.4% from December 2021 to
++4.4% a year in 2012–16, −2.9% in 2017–21, and +6.3% from December 2021 to
 September 2026. Its monthly one-way turnover is 27%.
 
 Rank IC of each factor with the next month's and next 12 months' return
@@ -275,21 +286,21 @@ Rank IC of each factor with the next month's and next 12 months' return
 
 | Factor | Whole universe, 1m | Whole universe, 12m | Among survivors (z-score), 1m |
 |---|---|---|---|
-| P/E (as earnings yield) | 0.009 (0.9) | 0.021 (0.9) | 0.023 (2.0) |
-| ROE | 0.015 (2.2) | 0.042 (2.7) | −0.007 (−0.6) |
+| P/E (as earnings yield) | 0.009 (0.9) | 0.020 (0.8) | 0.021 (1.8) |
+| ROE | 0.015 (2.2) | 0.042 (2.7) | −0.008 (−0.8) |
 | Low D/E | −0.013 (−1.9) | −0.042 (−2.1) | −0.004 (−0.4) |
-| Low PEG | 0.002 (0.3) | −0.005 (−0.2) | 0.007 (0.7) |
+| Low PEG | 0.002 (0.3) | −0.005 (−0.2) | 0.005 (0.5) |
 | FCF yield | 0.019 (2.3) | 0.046 (1.8) | 0.006 (0.5) |
-| Composite score | | | 0.015 (1.5) |
+| Composite score | | | 0.012 (1.2) |
 
 What this says:
 
 - **The filters alone did not add value.** Passing the five thresholds did
-  not beat the universe the survivors came from: −0.4% a year.
-- **The top 10 did better, but not reliably.** It beat the universe by 3.2%
+  not beat the universe the survivors came from: −0.5% a year.
+- **The top 10 did better, but not reliably.** It beat the universe by 2.6%
   a year, but with a 13% tracking error that is only one standard error. It
   cannot be told apart from luck, and it was negative in 2017–21. The
-  score's IC among survivors (0.015, t = 1.5) tells the same story.
+  score's IC among survivors (0.012, t = 1.2) tells the same story.
 - **Two factors carried information across the universe: ROE and FCF
   yield.** P/E carried little and PEG none. Low debt went the wrong way:
   more leveraged companies did better over 2012–26.
@@ -304,9 +315,9 @@ re-ranking the same survivors each month. Gross returns of the top 10:
 
 | Weights | Rank corr. with current score | Top 10 names in common | Excess vs universe | vs current (t) | Smallest detectable difference |
 |---|---|---|---|---|---|
-| Current (20/30/15/20/15) | 1.00 | 10 | +3.7% / yr | — | — |
-| Equal (20 each) | 0.97 | 8.0 | +2.5% / yr | −1.3% (−0.8) | 3.1% / yr |
-| Without ROE (pro rata) | 0.82 | 5.9 | −0.3% / yr | −4.1% (−1.7) | 4.8% / yr |
+| Current (20/30/15/20/15) | 1.00 | 10 | +3.1% / yr | — | — |
+| Equal (20 each) | 0.97 | 8.0 | +1.6% / yr | −1.5% (−1.0) | 3.1% / yr |
+| Without ROE (pro rata) | 0.82 | 5.9 | −1.2% / yr | −4.3% (−1.8) | 4.8% / yr |
 
 Three findings argue against changing the weights:
 
@@ -315,17 +326,17 @@ Three findings argue against changing the weights:
   could separate them.
 - **Weights chosen on past returns did not persist.** Out of 2,000 random
   weightings, those with the best top 10 in 2012–18 did worse than the
-  median in 2019–26: +1.8% a year against +5.2%. The rank correlation
-  between the two halves is −0.29. Re-fitting the weights on this sample
+  median in 2019–26: +1.1% a year against +4.8%. The rank correlation
+  between the two halves is −0.30. Re-fitting the weights on this sample
   would most likely have made the screen worse.
 - **Dropping ROE, the change the IC table suggests, did not help.** Without
-  ROE, the monthly top 10 lost 4.1% a year against the current weights, with
-  the same sign in all three sub-periods. The names it picked had a lower
+  ROE, the monthly top 10 lost 4.3% a year against the current weights
+  (t = −1.8). The names it picked had a lower
   ROE (median 26% against 43%) and a higher average 12-month return (15.7%
   against 13.7%), so the evidence conflicts across horizons as well.
 
 The current weights were set before this data existed. They rank in the
-94th percentile of the 2,000 random weightings, which is luck as much as
+90th percentile of the 2,000 random weightings, which is luck as much as
 design. They stay unchanged.
 
 **Quality factor** (`python -m src.backtest.quality`). Does buying quality
@@ -341,7 +352,7 @@ months and costs as above.
 
 | Signal | CAGR | Volatility | Sharpe | Max drawdown | Excess vs universe (t) | By sub-period |
 |---|---|---|---|---|---|---|
-| MSCI-style (~140 names) | 13.5% | 15.8% | 0.89 | −27% | +0.3% / yr (0.2) | −3.2 / +1.9 / +2.2 |
+| MSCI-style (~140 names) | 13.6% | 15.8% | 0.89 | −27% | +0.3% / yr (0.2) | −3.2 / +1.9 / +2.2 |
 | Gross profitability (~136) | 13.6% | 17.5% | 0.82 | −32% | +0.6% / yr (0.3) | −0.4 / +6.0 / −3.8 |
 | Universe, equal-weighted | 12.9% | 17.2% | 0.80 | −29% | — | — |
 

@@ -62,6 +62,8 @@ Same universe, same signal and same months as `equity-screener/src/backtest/qual
 | Mine, VW, annual in June (from Jul 2013) | −4.1% (t −1.2) | −2.8% (t −1.0) | −13.8 / +3.8 / −5.2 | 0.39 |
 | OSAP with size filter (VW, annual) | +4.0% (t 2.0) | −5.6% (t −3.4) | +1.5 / +6.7 / +3.9 | |
 
+(Note from 9 December: the VW rows in this table are wrong because of a market-cap bug. See the revision below. With the fixed panel, monthly VW gives +1.3% (t 0.8) and annual +0.1%.)
+
 Weighting doesn't explain it. Value-weighted it comes out worse, not better, and none of my four versions looks like OSAP: the monthly correlation stays at 0.33–0.46, when for momentum it was 0.84. My VW version is also very concentrated. The five largest weights add up to half the quintile until 2021 and three quarters since 2024 (today NVDA, AAPL, MU, WMT, LRCX...). What happens to two or three names decides the result: in June 2023 NVDA dropped to quintile 3 and missed its whole 2023–24 rise.
 
 With the same definition, the same size filter and the same construction, my data and CRSP's don't measure the same thing. What's left is the universe (companies that disappeared and those between ~$500mm and $1bn) and the data source (XBRL with filing dates against Compustat with a six-month lag). Without CRSP/Compustat I can't separate the two. I can't blame it all on survivorship either, because the biggest difference is in 2021–25, the period where it should matter least.
@@ -69,6 +71,46 @@ With the same definition, the same size filter and the same construction, my dat
 The only thing both sources agree on is the low leg: companies with the least gross profitability do worse than average. Strongly in OSAP (−5.6%, t −3.4). In my data in the same direction but not significant (−2.0%, t −1.4), except in 2017–21 (−5.6%, t −2.8). If I ever use gross profitability, it would be to drop the bottom quintile in the screener, not to buy the top one. That also fits the literature's view that the quality premium comes mostly from avoiding "junk".
 
 Decision: I don't change anything in the screener. The conclusion on quality goes from "doesn't work" to "the factor exists in CRSP, but my implementation doesn't capture it, and I don't know whether because of the data or the universe". Testing the bottom-quintile filter in the screener would be a new idea, and I'd have to pre-register it before looking. That became the [profitability filter](../profitability-filter).
+
+## Revision, 9 December 2026: firm by firm
+
+I came back to this because the gap with OSAP was the thing most likely to be distorting my fundamentals tests. OSAP also publishes firm-level signals, but keyed by CRSP permno, with no ticker. To match them I compared OSAP's Mom12m series with momentum computed from my own prices. With a one-month lag the error for AAPL, MSFT, NVDA and WMT is zero. I matched 2,160 of my 2,609 companies with a median error below 0.2 points.
+
+The data isn't the problem. In the same months and companies, my GP and OSAP's have a rank correlation of 0.88 (never below 0.82 in any month). Mine is 7% lower at the median, as expected, since Compustat takes depreciation out of cost of goods sold and XBRL doesn't. If I form the quintiles in my universe with OSAP's GP instead of mine, the equal-weighted top quintile goes from +0.9% to +1.7% a year, nowhere near +4%.
+
+What I did find is a bug in the screener panel's market caps. `market_cap_basic` is the close times the cover-page share count of the 10-K/10-Q (`dei:EntityCommonStockSharesOutstanding`), or, if that's missing, diluted weighted shares. Some companies tag one or the other at the wrong scale in some filings:
+- AMD shows up at $2.4·10¹⁵ from August to October 2012, Clorox at $1.1·10¹⁶ in February–April 2013 and Hexcel at $5·10¹⁵ in 2024–25.
+- ConocoPhillips reports diluted shares in thousands. In 2012–14 it came out with a negative or $90mm market cap, outside the universe.
+
+In a value-weighted portfolio one of those companies took 99.9% of the quintile's weight for those months. The VW version in the table above was broken by that.
+
+I fixed it in `equity-screener/src/backtest/panel.py` (`with_mcap_shares`). Each share count is checked against the company's own history, in filing order and without looking ahead. The cover page wins by default, but a confirmed history (the cover agreed with the diluted count or with the previous cover) can veto a jump of more than 10x. In that case I use the diluted count if it fits the history and otherwise carry the previous one. With no diluted count to check against, I keep the cover, because real jumps happen (reverse mergers, IPOs). I tried three simpler rules first, and each one made the calibration against today's TradingView data worse through some case I hadn't anticipated. This one improves it:
+
+| Market cap vs TradingView today | Before | After |
+|---|---|---|
+| Rank correlation | 0.989 | 0.994 |
+| Within 10% | 94.3% | 94.4% |
+| Same side of the $1bn threshold | 99.06% | 99.26% |
+
+Across the 2012–2026 panel, market cap changes in 3.4% of rows, for 455 companies. Rows above $5·10¹² go from 95 to 3 (NVDA in 2026, which is real). Membership of the >$1bn universe changes in 0.24% of rows.
+
+With the fixed panel:
+
+| Version (Feb 2012 – Dec 2025, top quintile − mean) | EW | VW |
+|---|---|---|
+| My GP, panel with the bug | +0.8% (t 0.6) | −2.9% (t −0.9) |
+| My GP, fixed panel | +0.9% (t 0.6) | +1.3% (t 0.8) |
+| OSAP's GP on my companies, fixed panel | +1.7% (t 1.2) | +1.2% (t 0.7) |
+| My GP, annual in June, fixed panel (from Jul 2013) | +0.1% (t 0.1) | +0.1% (t 0.1) |
+| OSAP published (CRSP, size filter, VW, annual) | | +4.0% (t 2.0) |
+
+The monthly correlation of my VW version with OSAP rises from 0.46 to 0.67.
+
+So the gap had three parts. The bug ate about 4 points of the VW version. The data source accounts for less than 1 point. About 3 points remain, from the universe and the construction: the delisted companies I don't have, the financials I exclude, annual formation in June, and the NYSE size filter against my $1bn. Returns for matched companies are the same (Mom12m matches), so it isn't that. Without CRSP I can't separate those four.
+
+What changes elsewhere:
+- The screener backtest (top 10 vs universe) goes from +3.2% a year (t 0.99) to +2.6% (t 0.78). Only 20 of 1,770 picks change, mostly ConocoPhillips for 15 months in 2019–20, which did badly in the oil crash. The new figure is the right one, and it's still inconclusive. The [factor regressions](../factor-models) and the portfolio-construction study were re-run with it.
+- I haven't re-run the other equal-weighted tests that use the $1bn filter. The universe changes in 0.24% of rows, so I don't expect them to move, but I didn't expect the screener to move either, and it moved 0.6 points.
 
 ## Files
 
