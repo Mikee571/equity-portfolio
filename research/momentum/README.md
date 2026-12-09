@@ -12,16 +12,16 @@ One important caveat: the universe is built from companies listed today. The one
 
 | Signal | Losers | Winners | Universe | Win − lose | t | Win − univ | t |
 |---|---|---|---|---|---|---|---|
-| 12-1 | 7.3% | 15.0% | 12.5% | +6.1% | 1.68 | +2.7% | 1.37 |
-| 6-1 | 8.2% | 13.4% | 12.5% | +4.5% | 1.33 | +1.3% | 0.70 |
-| 3-1 | 9.8% | 11.9% | 12.5% | +1.6% | 0.44 | −0.1% | −0.05 |
-| 12-1 / vol | 6.4% | 14.5% | 12.5% | +6.5% | 1.78 | +1.8% | 0.97 |
-| 12-1 sector-neutral | 9.0% | 14.4% | 12.5% | +4.3% | 1.42 | +2.0% | 1.12 |
-| Sector only | 7.9% | 14.3% | 12.5% | +5.4% | 1.44 | +1.7% | 0.83 |
+| 12-1 | 7.3% | 15.1% | 12.5% | +6.3% | 1.71 | +2.7% | 1.41 |
+| 6-1 | 8.3% | 13.5% | 12.5% | +4.4% | 1.31 | +1.3% | 0.70 |
+| 3-1 | 9.7% | 11.9% | 12.5% | +1.6% | 0.44 | −0.1% | −0.06 |
+| 12-1 / vol | 6.3% | 14.6% | 12.5% | +6.7% | 1.82 | +1.8% | 1.00 |
+| 12-1 sector-neutral | 9.1% | 14.4% | 12.5% | +4.3% | 1.40 | +2.1% | 1.14 |
+| Sector only | 7.8% | 14.2% | 12.5% | +5.3% | 1.42 | +1.6% | 0.76 |
 
-The shape is the textbook one: with 12-1 the five quintiles line up in order. But no version reaches t = 2, and splitting the sample shows most of it comes at the end: about +3% a year in 2012–16 and 2017–21, then +11% in 2022–26. The worst month for the long-short was July 2026, at −19.8%.
+The shape is the textbook one: with 12-1 the five quintiles line up in order. But no version reaches t = 2, and splitting the sample shows most of it comes at the end: about +3% a year in 2012–16 and 2017–21, then +12% in 2022–26. The worst month for the long-short was July 2026, at −20.2%.
 
-Holding only the winners' quintile gives 15.0% a year against 14.7% for SPY over the same period, but with 20% volatility instead of about 15% and roughly 28% of the portfolio turned over every month. With ~200 names that's about 1,300 trades a year, and in Spain every sale at a gain is taxed.
+Holding only the winners' quintile gives 15.1% a year against 13.9% for SPY over the same period, but with 20% volatility instead of about 15% and roughly 28% of the portfolio turned over every month. With ~200 names that's about 1,300 trades a year, and in Spain every sale at a gain is taxed.
 
 ## Country and sector ETFs (`etf_momentum.py`)
 
@@ -44,4 +44,4 @@ A side result that fed into the mean-reversion project: one-month reversal in th
 
 To reproduce: build the screener backtest caches first (`python run_backtest.py` in `equity-screener/`), then run the scripts here.
 
-9 December 2026: re-run after fixing a market-cap bug in the screener panel (see [osap-check](../osap-check)). Practically the same: winners − losers 12-1 +6.3%/yr (t 1.7), winners − universe +2.7% (t 1.4). The panel is only used for the $1bn filter. The CSV here is still the August 2026 version used by the factor regressions.
+9 December 2026: re-run after fixing a market-cap bug in the screener panel (see [osap-check](../osap-check)). Practically the same: winners − losers 12-1 +6.3%/yr (t 1.7), winners − universe +2.7% (t 1.4). The panel is only used for the $1bn filter. The table and text above are the re-run. The CSV here is still the August 2026 version used by the factor regressions.
