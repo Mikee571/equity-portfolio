@@ -53,7 +53,7 @@ A DCF by segment without Mailchimp, with the sale proceeds added as cash. FY2027
 | Value per share | $632 | $453 | $278 | $164 |
 | vs price | +132% | +67% | +2% | −40% |
 
-With my probabilities (20/40/25/15, the same as for Adobe) the weighted value is $402, 48% above the price. The base case is close to consensus: $25.9 of FY28 EPS once Mailchimp is added back, against consensus at $25.9. The average analyst target ($357) sits between my erosion and base cases.
+With my probabilities (20/40/25/15) the weighted value is $402, 48% above the price. These are the starting weights I use for every AI-disruption case. Adobe moved to 15/40/30/15 on 9 December, when the exit conditions in its pitch were met. I only make that move when conditions written in advance are met, and Intuit's (section 8) haven't been. With Adobe's weights it would be $384. The base case is close to consensus: $25.9 of FY28 EPS once Mailchimp is added back, against consensus at $25.9. The average analyst target ($357) sits between my erosion and base cases.
 
 The reverse DCF:
 

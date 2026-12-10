@@ -3,7 +3,7 @@
 Date: 2026-11-02
 Sector: Footwear and apparel (HOKA, UGG, Teva)
 Current Price: $81.99 (2026-10-30 close)
-View: Cheap. The price is the fade case, and the numbers still look like the base case.
+View: Cheap. The price is the fade case, and the numbers still look like the base case. Reviewed on 2026-12-10 at $78.42: the value is unchanged at $115, consensus has barely moved, and the price is still the fade case.
 Model: [`valuation/deckers/deckers_dcf.xlsx`](../../valuation/deckers)
 
 ---

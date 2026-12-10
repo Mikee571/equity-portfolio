@@ -1,4 +1,4 @@
-"""Monte Carlo on the Micron and GTT DCFs: instead of three scenarios, draw 20,000 sets of assumptions and look
+"""Monte Carlo on the Micron, GTT and Deckers DCFs and the JPM residual income model: instead of a few scenarios, draw 20,000 sets of assumptions and look
 at the distribution of value per share. Uses the same model code as the Excel check and the dashboard (models.py).
 
 Run from valuation/:  python monte_carlo.py      -> results/monte_carlo_summary.csv, figures/mc_*.png
@@ -100,6 +100,34 @@ def value_jpm(row):
     return models.jpm_value(path, row.lr_rote, row.payout, p)
 
 
+# ------------------------------------------------------------------ Deckers
+def sample_deckers(rng, n=N, width=1.0, fade_prob=0.0, fade_shift=-1.5):
+    """One brand-health draw moves HOKA growth, half of UGG growth and the long-run margin together: when the brands
+    fade, growth and pricing power go at the same time. Centred on the base case (HOKA 9/6/4%, UGG 3/2/2%, margin 21%).
+    fade_prob > 0 adds a fade regime: in that share of runs brand health is moved down by fade_shift standard deviations
+    (a check on the 35% that the scenario weights put on Fade or Bust; off in the main run)."""
+    base = models.DeckersInputs()
+    z1, z2, z3 = rng.standard_normal(n), rng.standard_normal(n), rng.standard_normal(n)
+    z1 = z1 + np.where(rng.random(n) < fade_prob, fade_shift, 0.0)
+    return pd.DataFrame({
+        "hoka_shift": np.clip(0.04 * width * z1, -0.12, 0.10),
+        "ugg_shift": np.clip(0.04 * width * (0.5 * z1 + 0.87 * z3), -0.13, 0.08),
+        "m28": rng.uniform(0.20, 0.23, n),
+        "long_margin": np.clip(0.21 + 0.03 * width * (0.6 * z1 + 0.8 * z2), 0.08, 0.30),
+        "wacc": np.clip(rng.normal(base.wacc, 0.01, n), 0.07, 0.14),
+        "tg": rng.uniform(0.02, 0.04, n),
+    })
+
+
+def value_deckers(row):
+    b = models.DECKERS_SCENARIOS["Base"]
+    h = tuple(x + row.hoka_shift for x in b["h"])
+    u = tuple(x + row.ugg_shift for x in b["u"])
+    m = (row.m28, (row.m28 + row.long_margin) / 2, row.long_margin)
+    p = replace(models.DeckersInputs(), wacc_override=row.wacc)
+    return models.deckers_value(h, u, m, row.tg, p)[0]
+
+
 # ------------------------------------------------------------------ summary
 def summarise(name, values, price, base_value, inputs, currency):
     q = np.percentile(values, [5, 25, 50, 75, 95])
@@ -169,11 +197,21 @@ def main():
     all_drivers["JPM"] = drv
     histogram(jp, r["price"], jp_base, f"JPMorgan: {N:,} simulated residual income models", "$", HERE / "figures" / "mc_jpm.png")
 
+    dk_in = sample_deckers(rng)
+    dk = dk_in.apply(value_deckers, axis=1).values
+    b = models.DECKERS_SCENARIOS["Base"]
+    dk_base = models.deckers_value(b["h"], b["u"], b["m"], b["tg"])[0]
+    r, drv = summarise("Deckers", dk, models.DeckersInputs().price, dk_base, dk_in, "$")
+    rows.append(r)
+    all_drivers["Deckers"] = drv
+    histogram(dk, r["price"], dk_base, f"Deckers: {N:,} simulated DCFs", "$", HERE / "figures" / "mc_deckers.png")
+
     # How much does the answer depend on how wide the uncertainty is? Re-run with 1.5x wider key distributions.
     wide = []
     for name, sampler, valuer, price in (("Micron", sample_micron, value_micron, models.MicronInputs().price),
                                          ("GTT", sample_gtt, value_gtt, models.GttInputs().price),
-                                         ("JPM", sample_jpm, value_jpm, models.JpmInputs().price)):
+                                         ("JPM", sample_jpm, value_jpm, models.JpmInputs().price),
+                                         ("Deckers", sample_deckers, value_deckers, models.DeckersInputs().price)):
         for width in (1.0, 1.5):
             v = sampler(np.random.default_rng(SEED), 10_000, width).apply(valuer, axis=1).values
             wide.append(dict(company=name, width=width, median=np.median(v), p95=np.percentile(v, 95),
@@ -181,6 +219,14 @@ def main():
     wide = pd.DataFrame(wide)
     wide.to_csv(HERE / "results" / "monte_carlo_width.csv", index=False)
     print(wide.round(3).to_string(index=False))
+
+    # Deckers: the price sits on the Fade scenario, so check what a 35% fade regime does to the answer.
+    price = models.DeckersInputs().price
+    v = sample_deckers(np.random.default_rng(SEED), 10_000, fade_prob=0.35).apply(value_deckers, axis=1).values
+    fade = pd.DataFrame([dict(company="Deckers", fade_prob=0.35, fade_shift=-1.5, median=np.median(v),
+                              p5=np.percentile(v, 5), prob_above_price=(v > price).mean())])
+    fade.to_csv(HERE / "results" / "monte_carlo_deckers_fade.csv", index=False)
+    print(fade.round(3).to_string(index=False))
 
     out = pd.DataFrame(rows)
     out.to_csv(HERE / "results" / "monte_carlo_summary.csv", index=False)
