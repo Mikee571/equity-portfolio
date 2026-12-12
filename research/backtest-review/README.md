@@ -1,6 +1,6 @@
-# Short hold-outs, reused data and real costs (December 2026)
+# Short hold-outs, reused data, real costs and placebo calibration (December 2026)
 
-In December I went back over my own backtests with a five-point list of what could be wrong with them. The first two points (data checks and survivorship) are in the [equity screener README](../../equity-screener) and the [synthesis](../../SYNTHESIS.md). This page covers the last three: short hold-outs and reused data, delisting returns and costs, and the fact that one person wrote all the code.
+In December I went back over my own backtests with a five-point list of what could be wrong with them. The first two points (data checks and survivorship) are in the [equity screener README](../../equity-screener) and the [synthesis](../../SYNTHESIS.md). This page covers the last three: short hold-outs and reused data, delisting returns and costs, and the fact that one person wrote all the code. The last section, added later, checks with placebo signals whether the t-stats of my breadth tests can be trusted.
 
 ## What a 2–3 year hold-out can confirm
 
@@ -67,3 +67,27 @@ I can't get a second person, but I can get a second calculation. I took only the
 A first pass also showed October 2026 off by 4.6 points. That wasn't the backtest, which already stopped at the last complete month, but this script and the cost script, whose last month only ran to 7 October. `prices.month_end` now drops a final month the data doesn't cover to its end.
 
 This checks the return engine, not the selection (reading XBRL, building the panel, scoring). That side I checked against Open Source Asset Pricing ([osap-check](../osap-check), correlation 0.88 on gross profitability) and with the data checks added in December. What none of this can catch is a design choice I can't see myself. Only another person reviewing it would fix that.
+
+## Placebo calibration of the breadth tests
+
+Since a test across the whole universe (a rank IC or a Fama-MacBeth regression) is now the main test for any stock idea, I wanted to know whether its t-stats tell the truth. The check is to feed the test signals that can't predict anything and count how often they "pass". If the standard error is right, 5% of placebo signals clear 1.65 and 5% clear 1.96 in absolute value.
+
+I used four placebos, 500 draws each, on the US panel of stocks above $1B, development period only (formations from February 2012, returns ending by December 2023): pure noise every month, a persistent AR(1) per stock (rho 0.95 a month), an industry-level AR(1) plus a stock-level one, and the real gross profitability of a different stock, mapped the same way every month. The last one has the distribution, persistence and changes of a real signal and no link to the stock's own returns, so it's the realistic one. Before trusting any of this I checked that the calibration code gives the same t as the project's own Fama-MacBeth and IC code on the first draw (they agree to 1e-15).
+
+Share of placebo signals that pass, worst of the three realistic placebos (each share is ±1 point):
+
+| Test | One-tailed, t > 1.65 | Two-tailed, abs(t) > 1.96 | Empirical bar, one-tailed | Empirical bar, two-tailed |
+|---|---|---|---|---|
+| Fama-MacBeth, 1 month, with controls | 4.4–5.0% | 4.4–5.6% | 1.64 | 1.98 |
+| Partial IC, 1 month, after industry and known factors | 3.8–6.0% | 4.8–5.6% | 1.69 | 2.01 |
+| Raw rank IC, 1 month | 3.8–6.2% | 5.8–8.0% | 1.83 | 2.23 |
+| Rank IC, 3 months, Newey-West 2 lags | 9.6–11% | 9.8–13% | 2.10 | 2.71 |
+| Rank IC, 12 months, Newey-West 11 lags | 10.4–13% | 12.2–20.2% | 2.30 | 3.24 |
+
+At one month the tests are fine. The Fama-MacBeth regression my pre-registrations use and the partial IC are almost exactly calibrated, and the raw IC is a little loose with very persistent signals. At 3 and 12 months with overlapping returns the IC test overstates a lot: with the realistic placebo, one signal in five with no power at all comes out "significant" at 12 months. Pure noise doesn't show it (6.4%), which is why I hadn't seen it. It appears exactly with persistent signals, which are the ones I test. Bartlett weights with h−1 lags under-correct for the overlap, and 131 months only hold about 11 independent years, so the standard error itself is very noisy.
+
+None of the fixes I tried calibrates the 12-month test. Newey-West with 24 lags changes nothing, Hansen-Hodrick helps a little, and Student critical values with 10 degrees of freedom aren't enough. The closest is to keep one month in twelve and use a plain t, which still lets 6–8% through instead of 5%: with signals this persistent one year's IC looks like the next one's, because the same stocks stay on top.
+
+Only the screener's IC tables used overlapping returns, and the [screener README](../../equity-screener) now carries a correction: none of its 3m or 12m ICs means anything, and at one month only FCF yield just clears the bar. No pre-registered result changes, because they all used one-month Fama-MacBeth regressions or monthly portfolio returns. From now on the breadth tests that decide something run at one month, multi-month overlapping horizons are descriptive, and a new test design goes through the placebos first: if more than 7% of the realistic placebo passes one-tailed, its pre-registration uses the empirical bar instead of the normal one.
+
+What isn't calibrated yet are the event studies (post-earnings drift, the language-model test on earnings releases, odd-lot tenders), which cluster errors by week. The placebo there would be fake event dates.

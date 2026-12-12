@@ -112,6 +112,10 @@ def ic_table(df: pd.DataFrame, signals: dict) -> pd.DataFrame:
     Mean monthly rank IC of each signal against each forward horizon, with a
     Newey-West t-stat (lags = horizon - 1, overlapping returns) and the share
     of months with IC > 0.
+
+    Warning (13 Dec 2026, research/backtest-review): for persistent signals
+    the 3m and 12m t-stats are overstated (placebo 5% bars about 2.7 and 3.2
+    two-sided); treat them as descriptive. 1m is close to calibrated.
     """
     rows = []
     for name, fn in signals.items():

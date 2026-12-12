@@ -343,6 +343,16 @@ What this says:
   see *Weights* below. The tables hold 33 ICs, so one or two results with
   |t| ≈ 2 are expected by chance.
 
+Correction, 13 December 2026. I later ran these ICs through placebo signals
+(see [placebo calibration](../research/backtest-review#placebo-calibration-of-the-breadth-tests)).
+The 12m t-stats come from overlapping returns with Newey-West at 11 lags, and
+with persistent signals they are badly overstated: up to 20% of signals with
+no power at all clear |t| > 1.96. The empirical 5% bar at 12 months is about
+3.2, so none of the 12m ICs above means anything. At 1 month the test is close
+to right (the bar for a persistent signal is about 2.2): FCF yield (2.3) only
+just clears it, and ROE (2.1) doesn't. The line about ROE and FCF yield above
+is stronger than the data supports.
+
 **Weights** (`python -m src.backtest.weights`). The survivors and their
 z-scores do not depend on the weights, so any weighting can be evaluated by
 re-ranking the same survivors each month. Gross returns of the top 10:
